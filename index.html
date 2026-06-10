@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GetKlosed — Close more. Stress less.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface-2: #181818;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --violet: #7C3AED;
+    --violet-bright: #8B5CF6;
+    --violet-soft: rgba(124,58,237,0.13);
+    --text: #FAFAFA;
+    --muted: #8b8b93;
+    --muted-2: #65656d;
+    --font: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { min-height: 100vh; overflow-x: hidden; }
+  ::selection { background: var(--violet); color: #fff; }
+
+  /* hairline grid, pushed to the right half behind the feed */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 58px 58px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 78% 42%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse 70% 80% at 78% 42%, #000 10%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .shell { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+  /* ---------------- NAV ---------------- */
+  nav { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+  .nav-right { display: flex; align-items: center; gap: 30px; }
+  .nav-link { font-size: 14.5px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .18s ease; white-space: nowrap; }
+  .nav-link:hover { color: var(--text); }
+
+  /* ---------------- LOGO ---------------- */
+  .logo { display: inline-flex; align-items: center; gap: 11px; user-select: none; }
+  .logo-mark { width: 31px; height: 31px; border-radius: 9px; background: var(--violet); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(124,58,237,0.4), inset 0 1px 0 rgba(255,255,255,0.22); }
+  .logo-mark svg { width: 19px; height: 19px; }
+  .logo-word { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .logo-word .k { color: var(--violet-bright); }
+
+  /* ---------------- BUTTONS ---------------- */
+  .btn { font-family: var(--font); font-weight: 600; border: none; cursor: pointer; border-radius: 11px; transition: transform .12s ease, background .18s ease, box-shadow .18s ease; }
+  .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 6px 22px rgba(124,58,237,0.36); }
+  .btn-primary:hover { background: var(--violet-bright); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 10px 30px rgba(124,58,237,0.46); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ---------------- HERO (editorial split) ---------------- */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 64px;
+    align-items: center;
+    min-height: calc(100vh - 80px);
+    padding: 32px 0 64px;
+  }
+  .col-copy { max-width: 600px; }
+
+  .status-line {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.01em;
+    color: var(--muted);
+    padding: 7px 14px 7px 12px;
+    border: 1px solid var(--border); border-radius: 100px;
+    background: rgba(255,255,255,0.022);
+  }
+  .status-line .ping { position: relative; width: 8px; height: 8px; }
+  .status-line .ping i { position: absolute; inset: 0; border-radius: 50%; background: var(--violet-bright); }
+  .status-line .ping i.wave { animation: ping 1.8s cubic-bezier(0,0,0.2,1) infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%,100% { transform: scale(2.6); opacity: 0; } }
+  .status-line b { color: var(--text); font-weight: 600; }
+
+  h1.display {
+    margin-top: 26px;
+    font-size: clamp(46px, 5.6vw, 80px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.038em;
+    text-wrap: balance;
+  }
+  h1.display .accent { color: var(--violet-bright); }
+
+  .sub {
+    margin-top: 26px;
+    font-size: clamp(17px, 1.4vw, 19.5px);
+    line-height: 1.55; color: var(--muted);
+    max-width: 46ch; font-weight: 400; text-wrap: pretty;
+  }
+  .sub b { color: #d4d4d8; font-weight: 500; }
+
+  .cta-row { margin-top: 36px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .btn-hero { padding: 15px 26px; font-size: 16px; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .btn-hero svg { width: 17px; height: 17px; }
+  .micro { font-family: var(--mono); font-size: 12.5px; color: var(--muted-2); line-height: 1.5; }
+  .micro b { color: var(--muted); font-weight: 500; }
+
+  .proof { margin-top: 40px; display: flex; align-items: center; gap: 13px; }
+  .avatars { display: flex; }
+  .avatars span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -9px; background: var(--surface-2); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #c4c4cc; }
+  .avatars span:first-child { margin-left: 0; }
+  .proof-txt { font-size: 13.5px; color: var(--muted-2); }
+  .proof-txt b { color: var(--muted); font-weight: 600; }
+
+  /* ---------------- LIVE FEED ---------------- */
+  .col-feed { display: flex; justify-content: flex-end; }
+  .feed-panel {
+    width: 100%; max-width: 480px;
+    border: 1px solid var(--border-strong); border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 40px 120px -50px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.4);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .feed-head {
+    display: flex; align-items: center; gap: 11px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11.5px;
+    background: rgba(255,255,255,0.012);
+  }
+  .fh-live { display: inline-flex; align-items: center; gap: 7px; color: var(--violet-bright); font-weight: 500; letter-spacing: 0.08em; }
+  .fh-live .livedot { width: 7px; height: 7px; border-radius: 50%; background: var(--violet-bright); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .fh-title { color: var(--muted); }
+  .fh-count { margin-left: auto; color: var(--muted-2); }
+
+  .feed-body {
+    position: relative;
+    height: 484px; overflow: hidden;
+    padding: 26px 22px 24px 26px;
+    display: flex; flex-direction: column; gap: 16px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 100%);
+  }
+  .feed-spine { position: absolute; left: 35px; top: 20px; bottom: 0; width: 1.5px; background: linear-gradient(to bottom, var(--border) 0%, transparent 96%); }
+
+  .ev { position: relative; z-index: 1; animation: pop .45s cubic-bezier(0.16,1,0.3,1) both; }
+  @keyframes pop { from { transform: translateY(10px); } to { transform: none; } }
+
+  .ev-time { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; margin-left: -4px; white-space: nowrap; }
+  .ev-time .tdot { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-2); border: 1.5px solid var(--muted-2); flex-shrink: 0; }
+  .ev-time .tstamp { color: var(--text); font-weight: 500; white-space: nowrap; }
+  .ev-time .ttag { color: var(--muted-2); white-space: nowrap; }
+
+  .ev-in { display: flex; align-items: flex-end; gap: 9px; padding-left: 2px; }
+  .ev-in .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .bub { font-size: 13.8px; line-height: 1.5; padding: 11px 14px; border-radius: 13px; max-width: 78%; }
+  .bub-in { background: var(--surface-2); color: #e6e6ea; border-bottom-left-radius: 5px; }
+
+  .ev-ai { padding-left: 30px; }
+  .ai-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--violet-bright); margin-bottom: 8px; letter-spacing: 0.01em; white-space: nowrap; }
+  .bub-ai { background: var(--violet-soft); border: 1px solid rgba(124,58,237,0.28); color: #efeafb; border-radius: 13px; border-top-left-radius: 5px; font-size: 13.8px; line-height: 1.55; padding: 12px 15px; max-width: 100%; min-height: 20px; }
+  .cur { display: inline-block; width: 2px; height: 1.02em; background: var(--violet-bright); vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 0%,50% { opacity: 1; } 50.01%,100% { opacity: 0; } }
+
+  .ev-status { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-left: 30px; white-space: nowrap; }
+  .ev-status .chk { width: 17px; height: 17px; border-radius: 50%; background: rgba(124,58,237,0.18); color: var(--violet-bright); display: grid; place-items: center; flex-shrink: 0; }
+
+  .ev-klosed { display: flex; align-items: center; gap: 13px; padding: 13px 16px; margin-left: 16px; background: var(--violet); border-radius: 14px; box-shadow: 0 10px 30px -12px rgba(124,58,237,0.7), inset 0 1px 0 rgba(255,255,255,0.2); }
+  .ev-klosed .kstamp { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.16); display: grid; place-items: center; flex-shrink: 0; }
+  .ev-klosed .ktext { display: flex; flex-direction: column; line-height: 1.25; }
+  .ev-klosed .ktext b { font-size: 14.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .ev-klosed .ktext span { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 3px; white-space: nowrap; }
+  .ev-klosed .klabel { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; color: rgba(255,255,255,0.85); }
+
+  /* ---------- robust entrance: opacity is ALWAYS 1; only transform animates,
+     so a frozen first frame (or no-JS) still shows content, never a blank. ---------- */
+  .reveal { transform: none; transition: transform .7s cubic-bezier(0.16,1,0.3,1); }
+  body.preanim .reveal { transform: translateY(18px); transition: none; }
+  .reveal.d1 { transition-delay: .04s; } .reveal.d2 { transition-delay: .11s; }
+  .reveal.d3 { transition-delay: .19s; } .reveal.d4 { transition-delay: .28s; }
+  .reveal.d5 { transition-delay: .38s; } .reveal.d6 { transition-delay: .48s; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transform: none !important; transition: none !important; }
+    .cur, .fh-live .livedot, .status-line .ping i.wave, .ev { animation: none !important; }
+  }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; min-height: 0; padding: 48px 0 72px; align-items: start; }
+    .col-feed { justify-content: flex-start; }
+    .feed-panel { max-width: 100%; }
+    .nav-link.hide-sm { display: none; }
+  }
+  @media (max-width: 560px) { .shell { padding: 0 22px; } }
+</style>
+</head>
+<body class="preanim">
+  <div class="grid-bg"></div>
+
+  <div class="shell">
+    <nav>
+      <div class="logo">
+        <span class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="5.7" r="2.8" fill="none" stroke="#fff" stroke-width="2.3"></circle>
+            <path d="M12 8.5 V20.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
+            <path d="M12 14.7 L17 11.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
+            <path d="M12 14.7 L17 18.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span class="logo-word">Get<span class="k">Klosed</span></span>
+      </div>
+      <div class="nav-right">
+        <a class="nav-link hide-sm" href="#">Product</a>
+        <a class="nav-link hide-sm" href="#">Pricing</a>
+        <a class="nav-link" href="#">Sign in</a>
+      </div>
+    </nav>
+
+    <main class="hero-grid">
+      <div class="col-copy">
+        <div class="status-line reveal d1">
+          <span class="ping"><i class="wave"></i><i></i></span>
+          <span>AI on duty — <b>4 leads</b> handled since you slept</span>
+        </div>
+
+        <h1 class="display reveal d2">Close more.<br />Stress <span class="accent">less</span>.</h1>
+
+        <p class="sub reveal d3">
+          GetKlosed reads every new lead the second it lands, <b>drafts the reply in your voice</b>, and keeps following up until they respond — at 6am, mid-showing, or while you're closing someone else.
+        </p>
+
+        <div class="cta-row reveal d4">
+          <a href="https://app.getklosed.ca/onboard" class="btn btn-primary btn-hero">Get Started
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <span class="micro">No credit card<br /><b>Live on your leads in 2 minutes</b></span>
+        </div>
+
+        <div class="proof reveal d5">
+          <div class="avatars">
+            <span style="background:#7C3AED;color:#fff">JR</span>
+            <span style="background:#0EA5E9;color:#fff">MK</span>
+            <span style="background:#10B981;color:#fff">AL</span>
+            <span>+2k</span>
+          </div>
+          <span class="proof-txt"><b>2,000+ agents</b> never miss a follow-up</span>
+        </div>
+      </div>
+
+      <div class="col-feed reveal d6">
+        <div class="feed-panel">
+          <div class="feed-head">
+            <span class="fh-live"><span class="livedot"></span>LIVE</span>
+            <span class="fh-title">GetKlosed is working your inbox</span>
+            <span class="fh-count">2 leads · 0 dropped</span>
+          </div>
+          <div class="feed-body" id="feedBody"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ---- key-K mark, used as AI avatar + Klosed stamp ---- */
+    function feedMark(a, b, size) {
+      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none">' +
+        '<circle cx="12" cy="5.7" r="2.8" stroke="' + a + '" stroke-width="2.3"/>' +
+        '<path d="M12 8.5 V20.2" stroke="' + a + '" stroke-width="2.7" stroke-linecap="round"/>' +
+        '<path d="M12 14.7 L17 11.2" stroke="' + b + '" stroke-width="2.7" stroke-linecap="round"/>' +
+        '<path d="M12 14.7 L17 18.2" stroke="' + b + '" stroke-width="2.7" stroke-linecap="round"/>' +
+        '</svg>';
+    }
+    var CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    var SCENARIOS = [
+      {
+        initials: "SM", color: "#7C3AED",
+        events: [
+          { type: "time", time: "11:47 PM", tag: "New lead · Zillow", hold: 1100 },
+          { type: "in", text: "Hi — is 28 Maple Ave still available? We'd love to see it.", hold: 1300 },
+          { type: "draft", text: "Hi Sarah & Tom — yes, 28 Maple is still available and a great fit for what you're after. Could I get you in for a private showing this week? Thursday 5pm, or Saturday morning?" },
+          { type: "status", text: "Sent in 9s — while you were offline", hold: 1500 },
+          { type: "time", time: "7:12 AM", tag: "Sarah replied", hold: 1100 },
+          { type: "in", text: "Thursday 5pm is perfect. See you then.", hold: 1300 },
+          { type: "klosed", text: "Showing booked", sub: "Thu · 5:00 PM", hold: 3200 }
+        ]
+      },
+      {
+        initials: "DB", color: "#0EA5E9",
+        events: [
+          { type: "time", time: "6:02 AM", tag: "Follow-up · day 2", hold: 1100 },
+          { type: "draft", text: "Morning Dana — circling back on 91 Birch Ln. I can hold your spot through Friday if that helps. Want me to lock it in?" },
+          { type: "status", text: "Auto follow-up sent — no nudge needed from you", hold: 1500 },
+          { type: "time", time: "8:40 AM", tag: "Dana replied", hold: 1100 },
+          { type: "in", text: "Yes please, lock it in. Thank you!", hold: 1300 },
+          { type: "klosed", text: "Offer moving forward", sub: "91 Birch Ln", hold: 3200 }
+        ]
+      }
+    ];
+
+    function el(tag, cls, txt) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      return e;
+    }
+
+    var body = document.getElementById("feedBody");
+    var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var sc = 0, step = 0, timer = null, typeTimer = null;
+
+    function scrollBottom() { body.scrollTop = body.scrollHeight; }
+
+    function typeInto(node, text, onDone) {
+      if (prefersReduced) { node.textContent = text; scrollBottom(); timer = setTimeout(onDone, 700); return; }
+      var i = 0;
+      typeTimer = setInterval(function () {
+        i += 1;
+        node.textContent = text.slice(0, i);
+        if (i < text.length) { node.appendChild(el("span", "cur")); }
+        scrollBottom();
+        if (i >= text.length) { clearInterval(typeTimer); typeTimer = null; timer = setTimeout(onDone, 850); }
+      }, 16);
+    }
+
+    function buildEvent(ev, scn, active, onDone) {
+      var wrap = el("div", "ev");
+      if (ev.type === "time") {
+        wrap.className = "ev ev-time";
+        wrap.appendChild(el("span", "tdot"));
+        wrap.appendChild(el("span", "tstamp", ev.time));
+        wrap.appendChild(el("span", "ttag", ev.tag));
+      } else if (ev.type === "in") {
+        wrap.className = "ev ev-in";
+        var av = el("span", "av", scn.initials);
+        av.style.background = scn.color;
+        wrap.appendChild(av);
+        wrap.appendChild(el("div", "bub bub-in", ev.text));
+      } else if (ev.type === "draft") {
+        wrap.className = "ev ev-ai";
+        var tag = el("div", "ai-tag");
+        tag.innerHTML = feedMark("#fff", "#8B5CF6", 14);
+        tag.appendChild(el("span", null, "GetKlosed drafted a reply"));
+        wrap.appendChild(tag);
+        var bub = el("div", "bub bub-ai");
+        wrap.appendChild(bub);
+        if (active) { typeInto(bub, ev.text, onDone); } else { bub.textContent = ev.text; }
+      } else if (ev.type === "status") {
+        wrap.className = "ev ev-status";
+        var chk = el("span", "chk");
+        chk.innerHTML = CHECK;
+        wrap.appendChild(chk);
+        wrap.appendChild(document.createTextNode(ev.text));
+      } else if (ev.type === "klosed") {
+        wrap.className = "ev ev-klosed";
+        var ks = el("span", "kstamp");
+        ks.innerHTML = feedMark("#fff", "#0a0a0a", 17);
+        wrap.appendChild(ks);
+        var kt = el("div", "ktext");
+        kt.appendChild(el("b", null, ev.text));
+        kt.appendChild(el("span", null, ev.sub));
+        wrap.appendChild(kt);
+        wrap.appendChild(el("span", "klabel", "KLOSED"));
+      }
+      return wrap;
+    }
+
+    function appendEvent(scn, i, active) {
+      var node = buildEvent(scn.events[i], scn, active, onDraftDone);
+      body.appendChild(node);
+      scrollBottom();
+    }
+
+    function nextScenario() {
+      mountScenario((sc + 1) % SCENARIOS.length, 0);
+    }
+
+    function afterEvent() {
+      var scn = SCENARIOS[sc];
+      if (step >= scn.events.length - 1) {
+        timer = setTimeout(nextScenario, scn.events[step].hold || 3000);
+      } else {
+        timer = setTimeout(function () { showStep(step + 1); }, scn.events[step].hold || 1000);
+      }
+    }
+
+    function onDraftDone() {
+      var scn = SCENARIOS[sc];
+      if (step >= scn.events.length - 1) { timer = setTimeout(nextScenario, 3000); }
+      else { showStep(step + 1); }
+    }
+
+    function showStep(i) {
+      step = i;
+      var scn = SCENARIOS[sc];
+      appendEvent(scn, i, true);
+      if (scn.events[i].type !== "draft") { afterEvent(); }
+      // draft events advance via onDraftDone()
+    }
+
+    function mountScenario(idx, seed) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+      sc = idx;
+      body.innerHTML = "";
+      body.appendChild(el("div", "feed-spine"));
+      var scn = SCENARIOS[sc];
+      for (var i = 0; i < seed; i++) { appendEvent(scn, i, false); }
+      showStep(seed);
+    }
+
+    // first scenario starts mid-stream so there's instant context (matches the original seed)
+    mountScenario(0, 2);
+
+    // robust entrance: drop the pre-animation offset shortly after load
+    setTimeout(function () { document.body.classList.remove("preanim"); }, 60);
+  })();
+  </script>
+</body>
+</html>

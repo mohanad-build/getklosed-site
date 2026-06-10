@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy — GetKlosed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: rgba(255,255,255,0.08);
+    --violet: #7C3AED;
+    --violet-bright: #8B5CF6;
+    --text: #FAFAFA;
+    --muted: #8b8b93;
+    --muted-2: #65656d;
+    --font: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: var(--violet-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .shell { max-width: 720px; margin: 0 auto; padding: 0 40px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; height: 72px; border-bottom: 1px solid var(--border); }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--violet); display: grid; place-items: center; }
+  .logo-mark svg { width: 17px; height: 17px; }
+  .logo-word { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  .logo-word span { color: var(--violet-bright); }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  .content { padding: 64px 0 96px; }
+  .meta { font-size: 13px; color: var(--muted-2); margin-bottom: 8px; }
+  h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .lede { font-size: 16px; color: var(--muted); line-height: 1.6; margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 12px; }
+  p { font-size: 15px; line-height: 1.7; color: #c4c4cc; margin-bottom: 16px; }
+  ul { padding-left: 20px; margin-bottom: 16px; }
+  li { font-size: 15px; line-height: 1.7; color: #c4c4cc; margin-bottom: 8px; }
+  li strong { color: var(--text); font-weight: 600; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-copy { font-size: 13px; color: var(--muted-2); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { font-size: 13px; color: var(--muted-2); }
+  .footer-links a:hover { color: var(--text); text-decoration: none; }
+
+  @media (max-width: 560px) { .shell { padding: 0 22px; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <a href="/" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="8" r="3.5" fill="none" stroke="white" stroke-width="2"/>
+          <path d="M12 11.5V22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 17L18 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 17L18 21" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-word">Get<span>Klosed</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="mailto:mohanad@getklosed.ca">Contact</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <p class="meta">Effective date: May 28, 2026 &middot; Last updated: May 28, 2026</p>
+    <h1>Privacy Policy</h1>
+    <p class="lede">GetKlosed is currently in private beta. Access is limited to authorized users only. This policy describes how we handle data for those users.</p>
+
+    <h2>Who we are</h2>
+    <p>GetKlosed ("we", "us", "our") is operated by Mohanad Mohamed, an individual based in Ontario, Canada. GetKlosed provides an AI-powered lead management service for real estate agents ("the Service").</p>
+    <p>You can reach us at: <a href="mailto:mohanad@getklosed.ca">mohanad@getklosed.ca</a></p>
+
+    <h2>What data we collect</h2>
+    <p>To provide the Service, we access and process the following data on behalf of authorized users who have granted explicit consent:</p>
+    <ul>
+      <li><strong>Gmail account data:</strong> We access your Gmail inbox via Google OAuth to read, send, and manage email messages related to real estate lead communications. This includes email content, sender and recipient addresses, message threads, and email metadata.</li>
+      <li><strong>Google Sheets data:</strong> We read from and write to a designated Google Sheet you control, which serves as the lead tracking database for the Service.</li>
+      <li><strong>Lead contact information:</strong> Names, email addresses, and phone numbers of your leads, as provided in your lead tracking sheet or inbound emails.</li>
+      <li><strong>Configuration data:</strong> Your persona settings, communication preferences, and service configuration stored locally on the server running the Service.</li>
+    </ul>
+
+    <h2>How we use Google user data</h2>
+    <p>GetKlosed's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
+    <p>Specifically, data accessed through Google APIs is used solely to:</p>
+    <ul>
+      <li>Read inbound lead reply emails from your Gmail inbox to classify and respond to them on your behalf</li>
+      <li>Send email replies drafted by the Service from your Gmail account, with your review and approval</li>
+      <li>Manage email labels and thread state as part of lead workflow management</li>
+      <li>Read and update your designated Google Sheet to track lead status and conversation history</li>
+    </ul>
+    <p>We do not use Google user data to serve advertisements, train AI models beyond the immediate operation of the Service, or share data with third parties except as described in this policy.</p>
+
+    <h2>Google OAuth scopes we request</h2>
+    <p>When you authorize GetKlosed, we request the following Google OAuth scopes:</p>
+    <ul>
+      <li><strong>https://www.googleapis.com/auth/gmail.modify</strong> — to read, send, and manage email labels in your Gmail account</li>
+      <li><strong>https://www.googleapis.com/auth/spreadsheets</strong> — to read and update your lead tracking Google Sheet</li>
+    </ul>
+    <p>We request only the scopes necessary to operate the Service. You may revoke access at any time through your <a href="https://myaccount.google.com/permissions" target="_blank">Google Account permissions page</a>.</p>
+
+    <h2>How we store and protect your data</h2>
+    <p>Your Google OAuth refresh token is stored in an encrypted configuration file on the server running the Service. Email content and lead data processed by the Service is not stored persistently beyond what is written to your Google Sheet — the sheet is your database, and you own it.</p>
+    <p>We use Anthropic's Claude API to classify and draft email content. Email content sent to the Claude API is processed in accordance with <a href="https://www.anthropic.com/privacy" target="_blank">Anthropic's Privacy Policy</a>. We do not send your Google Account credentials or OAuth tokens to Anthropic.</p>
+    <p>We use Twilio to send SMS notifications to you (the agent). Lead contact information included in those SMS messages is processed in accordance with <a href="https://www.twilio.com/en-us/legal/privacy" target="_blank">Twilio's Privacy Policy</a>.</p>
+
+    <h2>Data retention</h2>
+    <p>We do not maintain a separate database. The primary record of your leads and their conversations lives in your Google Sheet, which you control entirely. If you revoke our Google OAuth access, the Service stops processing your data immediately. If you request deletion of your configuration data, we will delete it within 30 days.</p>
+
+    <h2>Third-party services</h2>
+    <p>The Service relies on the following third-party processors:</p>
+    <ul>
+      <li><strong>Google LLC</strong> — Gmail API and Google Sheets API (your data is in your own Google account)</li>
+      <li><strong>Anthropic, PBC</strong> — AI language model processing for email classification and drafting</li>
+      <li><strong>Twilio Inc.</strong> — SMS delivery for agent notifications</li>
+    </ul>
+    <p>We do not sell, rent, or share your personal data with any other third parties.</p>
+
+    <h2>Your rights (PIPEDA)</h2>
+    <p>As a Canadian resident, you have rights under the Personal Information Protection and Electronic Documents Act (PIPEDA), including the right to:</p>
+    <ul>
+      <li>Access the personal information we hold about you</li>
+      <li>Correct inaccurate information</li>
+      <li>Withdraw consent and request deletion of your data</li>
+      <li>Know what personal information we have collected and how it is used</li>
+    </ul>
+    <p>To exercise any of these rights, contact us at <a href="mailto:mohanad@getklosed.ca">mohanad@getklosed.ca</a>. We will respond within 30 days.</p>
+
+    <h2>Children's privacy</h2>
+    <p>The Service is intended for professional use by licensed real estate agents. We do not knowingly collect personal information from anyone under the age of 18.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>We may update this Privacy Policy from time to time. When we do, we will update the "Last updated" date at the top of this page. Continued use of the Service after any changes constitutes your acceptance of the updated policy. For material changes, we will notify authorized users directly.</p>
+
+    <h2>Contact</h2>
+    <p>For any questions or concerns about this Privacy Policy or how your data is handled, please contact:</p>
+    <p>Mohanad Mohamed<br /><a href="mailto:mohanad@getklosed.ca">mohanad@getklosed.ca</a><br />Ontario, Canada</p>
+  </div>
+
+  <footer>
+    <span class="footer-copy">&copy; 2026 Mohanad Mohamed. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="mailto:mohanad@getklosed.ca">Contact</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

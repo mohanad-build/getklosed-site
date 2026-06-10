@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Terms of Service — GetKlosed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: rgba(255,255,255,0.08);
+    --violet: #7C3AED;
+    --violet-bright: #8B5CF6;
+    --text: #FAFAFA;
+    --muted: #8b8b93;
+    --muted-2: #65656d;
+    --font: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: var(--violet-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .shell { max-width: 720px; margin: 0 auto; padding: 0 40px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; height: 72px; border-bottom: 1px solid var(--border); }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--violet); display: grid; place-items: center; }
+  .logo-mark svg { width: 17px; height: 17px; }
+  .logo-word { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  .logo-word span { color: var(--violet-bright); }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  .content { padding: 64px 0 96px; }
+  .meta { font-size: 13px; color: var(--muted-2); margin-bottom: 8px; }
+  h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .lede { font-size: 16px; color: var(--muted); line-height: 1.6; margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 12px; }
+  p { font-size: 15px; line-height: 1.7; color: #c4c4cc; margin-bottom: 16px; }
+  ul { padding-left: 20px; margin-bottom: 16px; }
+  li { font-size: 15px; line-height: 1.7; color: #c4c4cc; margin-bottom: 8px; }
+  li strong { color: var(--text); font-weight: 600; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-copy { font-size: 13px; color: var(--muted-2); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { font-size: 13px; color: var(--muted-2); }
+  .footer-links a:hover { color: var(--text); text-decoration: none; }
+
+  @media (max-width: 560px) { .shell { padding: 0 22px; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <a href="/" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="8" r="3.5" fill="none" stroke="white" stroke-width="2"/>
+          <path d="M12 11.5V22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 17L18 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 17L18 21" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-word">Get<span>Klosed</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="mailto:mohanad@getklosed.ca">Contact</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <p class="meta">Effective date: May 28, 2026 &middot; Last updated: May 28, 2026</p>
+    <h1>Terms of Service</h1>
+    <p class="lede">GetKlosed is currently in private beta. By using the Service, you confirm you have been explicitly authorized by Mohanad Mohamed to do so.</p>
+
+    <h2>Acceptance of terms</h2>
+    <p>These Terms of Service ("Terms") govern your access to and use of the GetKlosed service ("Service"), operated by Mohanad Mohamed ("we", "us", "our"), an individual based in Ontario, Canada. By accessing or using the Service, you agree to be bound by these Terms.</p>
+    <p>If you do not agree to these Terms, you may not use the Service.</p>
+
+    <h2>Description of the service</h2>
+    <p>GetKlosed is an AI-powered lead management tool for real estate agents. The Service connects to your Gmail account and Google Sheets via OAuth, reads inbound lead reply emails, classifies them, drafts responses in your voice, and manages follow-up sequences on your behalf.</p>
+    <p>The Service is in active development. Features may change, and access may be suspended or modified at any time during the beta period.</p>
+
+    <h2>Beta access and eligibility</h2>
+    <p>Access to the Service is currently restricted to authorized beta participants. You must be:</p>
+    <ul>
+      <li>Explicitly invited and authorized by us to use the Service</li>
+      <li>A licensed real estate agent or brokerage employee operating in Canada</li>
+      <li>At least 18 years of age</li>
+      <li>Authorized to grant the Service access to your Google account on behalf of your business</li>
+    </ul>
+
+    <h2>Google account authorization</h2>
+    <p>To use the Service, you must authorize GetKlosed to access your Gmail account and Google Sheets via Google OAuth. By granting this authorization, you confirm that:</p>
+    <ul>
+      <li>You are the authorized account holder or have explicit permission to grant this access</li>
+      <li>You understand the Service will read, send, and manage emails in your Gmail account on your behalf</li>
+      <li>You understand the Service will read and update a designated Google Sheet on your behalf</li>
+    </ul>
+    <p>You may revoke this authorization at any time through your Google Account settings. Revoking access will prevent the Service from functioning but will not delete any data already recorded in your Google Sheet.</p>
+
+    <h2>Your responsibilities</h2>
+    <p>You are responsible for:</p>
+    <ul>
+      <li>All communications sent on your behalf through the Service, including AI-drafted replies that you approve and send</li>
+      <li>Ensuring that your use of the Service complies with applicable real estate regulations, brokerage policies, and professional conduct rules in your jurisdiction</li>
+      <li>The accuracy and completeness of lead data in your Google Sheet</li>
+      <li>Maintaining the security of your Google account credentials</li>
+      <li>Reviewing AI-generated draft replies before they are sent, where that review mechanism is available to you</li>
+    </ul>
+    <p>You must not use the Service to send unsolicited commercial messages, violate any anti-spam laws (including Canada's Anti-Spam Legislation, CASL), or engage in any deceptive or misleading communications with leads.</p>
+
+    <h2>AI-generated content</h2>
+    <p>The Service uses artificial intelligence to draft email replies and other content. You acknowledge that:</p>
+    <ul>
+      <li>AI-generated content may contain errors, inaccuracies, or inappropriate suggestions</li>
+      <li>You are solely responsible for reviewing and approving any AI-generated content before it is sent or published</li>
+      <li>We make no representations about the accuracy, compliance, or suitability of AI-generated content for any particular purpose</li>
+    </ul>
+
+    <h2>Limitation of liability</h2>
+    <p>The Service is provided "as is" and "as available," without warranties of any kind, express or implied. To the fullest extent permitted by applicable law, we disclaim all warranties, including fitness for a particular purpose and non-infringement.</p>
+    <p>We are not liable for any indirect, incidental, special, or consequential damages arising from your use of or inability to use the Service, including lost deals, missed leads, or damages arising from AI-generated content sent on your behalf.</p>
+    <p>Our total liability to you for any claim arising out of or relating to the Service shall not exceed the amounts you have paid us in the three months preceding the claim, or $100 CAD, whichever is greater.</p>
+
+    <h2>Intellectual property</h2>
+    <p>The Service, including its underlying code, design, and functionality, is the intellectual property of Mohanad Mohamed. Nothing in these Terms grants you any rights to the Service beyond a limited, non-transferable license to use it for its intended purpose during the beta period.</p>
+    <p>Content you create, including lead data in your Google Sheet and email communications sent through your account, remains yours.</p>
+
+    <h2>Termination</h2>
+    <p>We may suspend or terminate your access to the Service at any time, with or without notice, including if you breach these Terms. You may stop using the Service at any time by revoking Google OAuth access and contacting us to delete your configuration data.</p>
+
+    <h2>Governing law</h2>
+    <p>These Terms are governed by the laws of the Province of Ontario and the federal laws of Canada applicable therein, without regard to conflict of law principles. Any disputes shall be resolved in the courts of Ontario, Canada.</p>
+
+    <h2>Changes to these terms</h2>
+    <p>We may update these Terms from time to time. When we do, we will update the "Last updated" date at the top of this page. Continued use of the Service after any changes constitutes your acceptance of the updated Terms.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about these Terms? Contact us at:</p>
+    <p>Mohanad Mohamed<br /><a href="mailto:mohanad@getklosed.ca">mohanad@getklosed.ca</a><br />Ontario, Canada</p>
+  </div>
+
+  <footer>
+    <span class="footer-copy">&copy; 2026 Mohanad Mohamed. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="mailto:mohanad@getklosed.ca">Contact</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
