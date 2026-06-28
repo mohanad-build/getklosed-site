@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GetKlosed — Close more. Stress less.</title>
+<title>GetKlosed: Close more. Stress less.</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -110,12 +111,6 @@
   .micro { font-family: var(--mono); font-size: 12.5px; color: var(--muted-2); line-height: 1.5; }
   .micro b { color: var(--muted); font-weight: 500; }
 
-  .proof { margin-top: 40px; display: flex; align-items: center; gap: 13px; }
-  .avatars { display: flex; }
-  .avatars span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -9px; background: var(--surface-2); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #c4c4cc; }
-  .avatars span:first-child { margin-left: 0; }
-  .proof-txt { font-size: 13.5px; color: var(--muted-2); }
-  .proof-txt b { color: var(--muted); font-weight: 600; }
 
   /* ---------------- LIVE FEED ---------------- */
   .col-feed { display: flex; justify-content: flex-end; }
@@ -196,6 +191,49 @@
     .nav-link.hide-sm { display: none; }
   }
   @media (max-width: 560px) { .shell { padding: 0 22px; } }
+
+  /* ---------------- CONTACT SECTION + FOOTER ---------------- */
+  .contact-section {
+    text-align: center;
+    padding: 96px 0;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .contact-headline {
+    font-size: clamp(32px, 3.6vw, 54px);
+    font-weight: 700;
+    letter-spacing: -0.038em;
+    margin: 0 0 20px;
+  }
+  .contact-pitch {
+    font-size: clamp(17px, 1.4vw, 19.5px);
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 46ch;
+    margin: 0 auto 32px;
+  }
+  .contact-section .btn {
+    padding: 15px 26px;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+  }
+  .contact-section .btn svg { width: 17px; height: 17px; }
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-copy { font-size: 13px; color: var(--muted-2); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--muted-2); text-decoration: none; transition: color .18s ease; }
+  .footer-links a:hover { color: var(--text); }
 </style>
 </head>
 <body class="preanim">
@@ -215,9 +253,8 @@
         <span class="logo-word">Get<span class="k">Klosed</span></span>
       </div>
       <div class="nav-right">
-        <a class="nav-link hide-sm" href="#">Product</a>
-        <a class="nav-link hide-sm" href="#">Pricing</a>
-        <a class="nav-link" href="#">Sign in</a>
+        <a class="nav-link" href="/privacy.html">Privacy</a>
+        <a class="nav-link" href="/terms.html">Terms</a>
       </div>
     </nav>
 
@@ -225,30 +262,20 @@
       <div class="col-copy">
         <div class="status-line reveal d1">
           <span class="ping"><i class="wave"></i><i></i></span>
-          <span>AI on duty — <b>4 leads</b> handled since you slept</span>
+          <span>AI on duty: <b>4 leads</b> handled since you slept</span>
         </div>
 
         <h1 class="display reveal d2">Close more.<br />Stress <span class="accent">less</span>.</h1>
 
         <p class="sub reveal d3">
-          GetKlosed reads every new lead the second it lands, <b>drafts the reply in your voice</b>, and keeps following up until they respond — at 6am, mid-showing, or while you're closing someone else.
+          GetKlosed reads every new lead the second it lands, <b>drafts the reply in your voice</b>, and keeps following up until they respond, at 6am, mid-showing, or while you're closing someone else.
         </p>
 
         <div class="cta-row reveal d4">
-          <a href="https://app.getklosed.ca/onboard" class="btn btn-primary btn-hero">Get Started
+          <a href="#get-in-touch" class="btn btn-primary btn-hero">Book a demo
             <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </a>
-          <span class="micro">No credit card<br /><b>Live on your leads in 2 minutes</b></span>
-        </div>
-
-        <div class="proof reveal d5">
-          <div class="avatars">
-            <span style="background:#7C3AED;color:#fff">JR</span>
-            <span style="background:#0EA5E9;color:#fff">MK</span>
-            <span style="background:#10B981;color:#fff">AL</span>
-            <span>+2k</span>
-          </div>
-          <span class="proof-txt"><b>2,000+ agents</b> never miss a follow-up</span>
+          <span class="micro"><b>Live on your leads in under 10 minutes</b></span>
         </div>
       </div>
 
@@ -263,6 +290,22 @@
         </div>
       </div>
     </main>
+
+    <section id="get-in-touch" class="contact-section">
+      <h2 class="contact-headline">Ready to see it on your inbox?</h2>
+      <p class="contact-pitch">Book a 30 minute demo. We'll walk you through how GetKlosed handles real leads in your voice.</p>
+      <a href="mailto:mohanad@getklosed.ca?subject=GetKlosed%20demo%20request" class="btn btn-primary">Book a demo
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+    </section>
+    <footer class="site-footer">
+      <span class="footer-copy">© 2026 Mohanad Mohamed. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+        <a href="mailto:mohanad@getklosed.ca">Contact</a>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -285,9 +328,9 @@
         initials: "SM", color: "#7C3AED",
         events: [
           { type: "time", time: "11:47 PM", tag: "New lead · Zillow", hold: 1100 },
-          { type: "in", text: "Hi — is 28 Maple Ave still available? We'd love to see it.", hold: 1300 },
-          { type: "draft", text: "Hi Sarah & Tom — yes, 28 Maple is still available and a great fit for what you're after. Could I get you in for a private showing this week? Thursday 5pm, or Saturday morning?" },
-          { type: "status", text: "Sent in 9s — while you were offline", hold: 1500 },
+          { type: "in", text: "Hi, is 28 Maple Ave still available? We'd love to see it.", hold: 1300 },
+          { type: "draft", text: "Hi Sarah and Tom, yes, 28 Maple is still available and a great fit for what you're after. Could I get you in for a private showing this week? Thursday 5pm, or Saturday morning?" },
+          { type: "status", text: "Sent in 9s, while you were offline", hold: 1500 },
           { type: "time", time: "7:12 AM", tag: "Sarah replied", hold: 1100 },
           { type: "in", text: "Thursday 5pm is perfect. See you then.", hold: 1300 },
           { type: "klosed", text: "Showing booked", sub: "Thu · 5:00 PM", hold: 3200 }
@@ -297,8 +340,8 @@
         initials: "DB", color: "#0EA5E9",
         events: [
           { type: "time", time: "6:02 AM", tag: "Follow-up · day 2", hold: 1100 },
-          { type: "draft", text: "Morning Dana — circling back on 91 Birch Ln. I can hold your spot through Friday if that helps. Want me to lock it in?" },
-          { type: "status", text: "Auto follow-up sent — no nudge needed from you", hold: 1500 },
+          { type: "draft", text: "Morning Dana, circling back on 91 Birch Ln. I can hold your spot through Friday if that helps. Want me to lock it in?" },
+          { type: "status", text: "Auto follow-up sent, no nudge needed from you", hold: 1500 },
           { type: "time", time: "8:40 AM", tag: "Dana replied", hold: 1100 },
           { type: "in", text: "Yes please, lock it in. Thank you!", hold: 1300 },
           { type: "klosed", text: "Offer moving forward", sub: "91 Birch Ln", hold: 3200 }
