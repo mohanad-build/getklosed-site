@@ -78,7 +78,7 @@
   </nav>
 
   <div class="content">
-    <p class="meta">Effective date: May 28, 2026 &middot; Last updated: May 28, 2026</p>
+    <p class="meta">Effective date: May 28, 2026 &middot; Last updated: July 3, 2026</p>
     <h1>Privacy Policy</h1>
     <p class="lede">GetKlosed is currently in private beta. Access is limited to authorized users only. This policy describes how we handle data for those users.</p>
 
@@ -90,7 +90,7 @@
     <p>To provide the Service, we access and process the following data on behalf of authorized users who have granted explicit consent:</p>
     <ul>
       <li><strong>Gmail account data:</strong> We access your Gmail inbox via Google OAuth to read, send, and manage email messages related to real estate lead communications. This includes email content, sender and recipient addresses, message threads, and email metadata.</li>
-      <li><strong>Google Sheets data:</strong> We read from and write to a designated Google Sheet you control, which serves as the lead tracking database for the Service.</li>
+      <li><strong>Google Sheets data:</strong> GetKlosed creates one Google Sheet in your Google Drive during onboarding to serve as your lead tracking database, and reads from and writes to only that sheet. It does not access any other files or spreadsheets in your Drive.</li>
       <li><strong>Lead contact information:</strong> Names, email addresses, and phone numbers of your leads, as provided in your lead tracking sheet or inbound emails.</li>
       <li><strong>Configuration data:</strong> Your persona settings, communication preferences, and service configuration stored locally on the server running the Service.</li>
     </ul>
@@ -102,7 +102,7 @@
       <li>Read inbound lead reply emails from your Gmail inbox to classify and respond to them on your behalf</li>
       <li>Send email replies drafted by the Service from your Gmail account, with your review and approval</li>
       <li>Manage email labels and thread state as part of lead workflow management</li>
-      <li>Read and update your designated Google Sheet to track lead status and conversation history</li>
+      <li>Read and update the single Google Sheet GetKlosed creates in your Drive, to track lead status and conversation history</li>
     </ul>
     <p>We do not use Google user data to serve advertisements, train AI models beyond the immediate operation of the Service, or share data with third parties except as described in this policy.</p>
 
@@ -110,12 +110,12 @@
     <p>When you authorize GetKlosed, we request the following Google OAuth scopes:</p>
     <ul>
       <li><strong>https://www.googleapis.com/auth/gmail.modify</strong>: to read, send, and manage email labels in your Gmail account</li>
-      <li><strong>https://www.googleapis.com/auth/spreadsheets</strong>: to read and update your lead tracking Google Sheet</li>
+      <li><strong>https://www.googleapis.com/auth/drive.file</strong>: to create a lead tracking Google Sheet in your Drive and to read and update only that sheet. This scope grants access only to the specific files GetKlosed creates or that you open with it, not to any other files in your Drive.</li>
     </ul>
     <p>We request only the scopes necessary to operate the Service. You may revoke access at any time through your <a href="https://myaccount.google.com/permissions" target="_blank">Google Account permissions page</a>.</p>
 
     <h2>How we store and protect your data</h2>
-    <p>Your Google OAuth refresh token is stored in an encrypted configuration file on the server running the Service. Email content and lead data processed by the Service is not stored persistently beyond what is written to your Google Sheet. The sheet is your database, and you own it.</p>
+    <p>Your Google OAuth refresh token is stored in an encrypted configuration file on the server running the Service. Email content and lead data processed by the Service is not stored persistently beyond what is written to the Google Sheet GetKlosed creates in your Drive. That sheet is your database, it lives in your own Google account, and you own it.</p>
     <p>We use Anthropic's Claude API to classify and draft email content. Email content sent to the Claude API is processed in accordance with <a href="https://www.anthropic.com/privacy" target="_blank">Anthropic's Privacy Policy</a>. We do not send your Google Account credentials or OAuth tokens to Anthropic.</p>
     <p>We use Twilio to send SMS notifications to you (the agent). Lead contact information included in those SMS messages is processed in accordance with <a href="https://www.twilio.com/en-us/legal/privacy" target="_blank">Twilio's Privacy Policy</a>.</p>
 
