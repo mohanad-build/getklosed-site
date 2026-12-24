@@ -20,8 +20,11 @@
   var S = { auto: true, a: null, b: null, c: null, offer: null, day: 2, chase: null, due: null, note: null, submit: null };
   var order = [];
   var stamp = {};
+  var played = false; // true once anything is done in the first four scenes
+  var after = {};     // done from the dashboard, so not while they slept
   function did(key, value, time) {
     if (order.indexOf(key) < 0) order.push(key);
+    played = true;
     S[key] = value;
     stamp[key] = time || format(now[scene(key)]);
     hold();
@@ -208,10 +211,9 @@
     r.addEventListener('click', function () { var was = view; show('inbox'); focus($('[data-open="' + was + '"]')); });
   });
   $('#auto').addEventListener('click', function () {
-    S.auto = !S.auto;
-    this.setAttribute('aria-checked', S.auto);
-    $('#autoword').textContent = S.auto ? 'on' : 'off';
-    if (S.a === 'auto' || S.a === 'draft') settleA();
+    autoSwitch(!S.auto);
+    ASLEEP.a = S.auto ? 'auto' : 'draft';
+    if (S.a === 'auto' || S.a === 'draft') settleA(); else brief();
   });
 
   /* ---------- 2. the offer ---------- */
@@ -463,56 +465,297 @@
     focus($('#submitted'));
   });
 
-  /* ---------- 5. the brief: only what this visitor did, in their order ---------- */
-  function row(key) {
-    var v = S[key], firm = S.chase === 'done';
-    var t = {
-      a: { auto: 'Answered Helen Park about selling in the spring.', sent: 'You sent Helen Park a reply about selling in the spring.', draft: ['A reply to Helen Park is waiting for you to send.', '#inbox'] },
-      b: { asked: ['Devon Reid is waiting on your answer about 45 Maple.', '#inbox'], sent: 'Told Devon Reid that 45 Maple takes offers Tuesday.' },
-      c: { asked: ['Sarah Okafor wants to make an offer on 12 Oak. Your reply is ready.', '#inbox'], sent: 'You replied to Sarah Okafor, who wants to offer on 12 Oak.' },
-      offer: { open: 'Opened 45 Maple from the offer you forwarded. Closing Apr 30.' },
-      chase: { buzz: ['Financing on 45 Maple is due Mar 9. Nothing on file yet.', '#days'], draft: ['Your email chasing the financing waiver needs your approval.', '#days'], done: "Chased the financing waiver. It's in, and 45 Maple is firm." },
-      due: { done: firm ? "Checked what's due this week: 8 Birch, inspection, Mar 11." : "Checked what's due this week: 45 Maple on Mar 9, 8 Birch on Mar 11." },
-      note: { done: 'Saved your note: Sarah prefers mornings.' },
-      submit: { ready: ['The 45 Maple package needs your approval.', '#ask'], sent: 'Submitted 45 Maple to your deals team.' }
-    }[key][v];
-    return t && { time: stamp[key], text: t.push ? t[0] : t, fix: t.push && t[1] };
-  }
-  var ASLEEP = [
-    { time: '11:49 PM', text: 'Hot lead: Sarah Okafor wants to make an offer on 12 Oak. Your reply is ready.', fix: '#inbox' },
+  /* ---------- 5. the dashboard: only what this visitor did ---------- */
+  // The night as it goes when nobody is awake to press anything.
+  var ASLEEP = { a: 'auto', b: 'asked', c: 'asked', offer: 'open' };
+  var ASLEEP_ROWS = [
     { time: '11:50 PM', text: 'Answered Helen Park about selling in the spring.' },
-    { time: '11:51 PM', text: 'Devon Reid asked if 45 Maple is available. We need your answer.', fix: '#inbox' },
+    { time: '12:21 AM', text: 'Opened 45 Maple from the signed offer. Closing Apr 30.' },
     { time: '6:30 AM', text: 'Followed up with Omar Haddad, day 7, no answer yet.' }
   ];
-  function brief() {
-    var rows = order.map(row).filter(Boolean), slept = !rows.length;
-    if (slept) rows = ASLEEP;
-    var list = $('#brief'), need = 0;
-    list.textContent = '';
-    rows.forEach(function (r) {
-      var li = document.createElement('li'), t = document.createElement('time'), p = document.createElement('p');
-      t.textContent = r.time;
-      if (r.fix) {
-        need++;
-        var b = document.createElement('span'); b.className = 'need'; b.textContent = 'Needs you.';
-        p.appendChild(b); p.appendChild(document.createTextNode(' ' + r.text));
-      } else p.textContent = r.text;
-      li.appendChild(t); li.appendChild(p); list.appendChild(li);
-    });
-    $('#lead').textContent = (slept ? 'You skipped ahead, so this is how it would have gone. ' : '') +
-      (need ? need + (need === 1 ? ' thing needs' : ' things need') + ' you today.' : 'Nothing needs you today.');
+  var extra = {}; // the dashboard's own requests that are finished
+  function night() {
+    var n = {};
+    Object.keys(S).forEach(function (k) { n[k] = S[k]; });
+    // An email nobody opened was still handled: that is the point of the thing.
+    ['a', 'b', 'c'].forEach(function (k) { if (!n[k] || n[k] === 'open') n[k] = ASLEEP[k]; });
+    n.skipped = !played;
+    if (n.skipped) n.offer = ASLEEP.offer;
+    return n;
+  }
+  // The offer opens the deal. Someone who skipped it but chased or submitted 45 Maple has met it too.
+  function hasDeal(n) { return !!(n.offer || n.chase || n.due || n.submit); }
+  function warned(n) { return !!n.chase && n.chase !== 'done'; }
+  function missing(n) { return n.chase !== 'done'; }
+  function when(n) { return n.day === 8 ? 'tomorrow' : 'today'; }
+
+  function row(key) {
+    return {
+      a: { auto: 'Answered Helen Park about selling in the spring.', sent: 'You sent Helen Park a reply about selling in the spring.' },
+      b: { sent: 'Told Devon Reid that 45 Maple takes offers Tuesday.' },
+      c: { sent: 'You replied to Sarah Okafor, who wants to offer on 12 Oak.' },
+      offer: { open: 'Opened 45 Maple from the offer you forwarded. Closing Apr 30.' },
+      chase: { done: "Chased the financing waiver. It's in, and 45 Maple is firm." },
+      due: { done: "Checked what's due this week." },
+      note: { done: 'Saved your note: Sarah prefers mornings.' },
+      submit: { sent: 'Submitted 45 Maple to your deals team.' }
+    }[key][S[key]];
+  }
+  // Late evening, then the small hours, then the day the waiver came in, then the morning.
+  function clock(time) {
+    var t = /(\d+):(\d+) (.)/.exec(time);
+    return t ? t[1] % 12 * 60 + +t[2] + (t[3] === 'A' ? 720 : 0) : 780;
+  }
+  function slept(n) {
+    var rows = order.filter(function (k) { return !after[k] && row(k); }).map(function (k) { return { time: stamp[k], text: row(k) }; });
+    if (n.a === 'auto' && S.a !== 'auto') rows.push(ASLEEP_ROWS[0]);
+    if (n.skipped) rows = rows.concat(ASLEEP_ROWS.slice(1));
+    return rows.sort(function (x, y) { return clock(x.time) - clock(y.time); });
   }
 
-  $$('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var to = $(a.getAttribute('href'));
-      if (!to) return;
-      e.preventDefault();
-      Object.keys(runs).forEach(finish);
-      to.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-      var head = $('h1, h2', to);
-      head.tabIndex = -1; focus(head);
+  // One card for each thing left undone. Its button goes back to where it can be done.
+  function needs(n) {
+    var c = [];
+    if (n.chase === 'buzz') c.push(['Due ' + when(n), 'Financing waiver, 45 Maple Ave', 'Financing condition is due ' + when(n) + '. Nothing on file yet.', 'Chase them', '#days']);
+    if (n.chase === 'draft') c.push(['Ready for review', 'Email to Marcus Bell', 'Asks for the 45 Maple financing waiver. Nothing sends until you approve.', 'Review', '#days']);
+    if (n.c === 'asked') c.push(['Hot lead', 'Sarah Okafor wants to make an offer on 12 Oak', 'Your reply is ready. Nothing goes to Sarah until you send it.', 'Review', '#inbox', 'c']);
+    if (n.b === 'asked') c.push(['Waiting on you', 'Devon Reid asked if 45 Maple is available', 'We need your answer before we can reply.', 'Answer', '#inbox', 'b']);
+    if (n.a === 'draft') c.push(['Ready for review', 'Reply to Helen Park', 'Nothing goes to Helen until you send it.', 'Review', '#inbox', 'a']);
+    if (n.submit === 'ready') c.push(['Ready for review', 'Submission for 45 Maple Ave', 'Nothing sends until you approve.', 'Review', '#ask']);
+    return c;
+  }
+  function needCard(c) {
+    return '<li class="need-card"><p class="tag">' + c[0] + '</p><h4>' + c[1] + '</h4><p>' + c[2] + '</p>' +
+      '<a class="pill" href="' + c[4] + '"' + (c[5] ? ' data-mail="' + c[5] + '"' : '') + '>' + c[3] + '<span class="sr">: ' + c[1] + '</span></a></li>';
+  }
+
+  function detail(n) {
+    if (n.chase === 'done') return ['ok', 'On track.'];
+    return warned(n) ? ['need', 'Financing waiver due ' + when(n) + '.'] : ['ok', 'On track \u00b7 financing due Mar 9'];
+  }
+  function stops(n, dates) {
+    var firm = n.chase === 'done';
+    var list = [
+      ['Accepted', 'in', 'Mar 2'],
+      ['Deposit', 'in', 'Mar 3'],
+      ['Conditions', firm ? 'in' : warned(n) ? 'need' : 'now', firm ? 'Mar ' + n.firm : 'Mar 9'],
+      ['Firm', firm ? 'in' : '', firm ? 'Mar ' + n.firm : 'Not yet'],
+      ['Closing', firm ? 'now' : '', 'Apr 30']
+    ];
+    var words = { in: 'done', need: 'needs you', now: 'in progress', '': 'not yet' };
+    return '<ol class="stops' + (dates ? ' dated' : '') + '">' + list.map(function (s) {
+      return '<li class="' + s[1] + '"><i></i><b>' + s[0] + '</b><span class="sr">: ' + words[s[1]] + (dates ? ', ' : '') + '</span>' + (dates ? '<span class="mono">' + s[2] + '</span>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  function people(n) {
+    var reply = 'Waiting on their reply';
+    var list = [
+      { name: 'Sarah Okafor', status: 'Hot', text: 'Wants to make an offer on 12 Oak.' + (n.c === 'sent' ? ' You replied.' : ' Your reply is ready.'), time: '11:41 PM', note: n.note === 'done' && 'Prefers mornings' },
+      { name: 'Devon Reid', status: n.b === 'sent' ? reply : 'Waiting on you', text: n.b === 'sent' ? 'Knows that 45 Maple takes offers Tuesday.' : 'Asked if 45 Maple is still available.', time: '11:46 PM' },
+      { name: 'Helen Park', status: n.a === 'draft' ? 'Warm' : reply, text: 'Thinking of selling in the spring.' + { auto: ' Answered.', sent: ' You replied.', draft: ' Your reply is ready.' }[n.a], time: '11:44 PM', note: extra.helen && 'Wants to sell in the spring' }
+    ];
+    if (n.skipped) list.push({ name: 'Omar Haddad', status: reply, text: 'Followed up on day 7. No answer yet.', time: '6:30 AM' });
+    return list;
+  }
+  var STATUSES = ['Hot', 'Warm', 'Waiting on you', 'Waiting on their reply'];
+  function badge(status) { return '<span class="badge b' + STATUSES.indexOf(status) + '">' + status + '</span>'; }
+  function short(name) { return name.replace(/ (.).*/, ' $1.'); }
+
+  var NUMBERS = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  function home(n) {
+    var cards = needs(n), rows = slept(n), leads = people(n), deal = hasDeal(n);
+    var head = NUMBERS[cards.length] + (cards.length > 1 ? ' things need' : cards.length ? ' thing needs' : ' needs') + ' you today.';
+    var html = '<p class="stamp">Updated ' + format(now[5]) + '</p><p class="headline" id="lead">' + head + '</p><div class="cols"><div>';
+    if (cards.length) html += '<h3>Needs you</h3><ul class="need-cards" id="needs">' + cards.map(needCard).join('') + '</ul>';
+    html += '<div class="head"><h3>Deals</h3>' + (deal ? '<button type="button" class="more js-only" data-tab="deals">Open deal</button>' : '') + '</div>';
+    if (deal) {
+      var d = detail(n);
+      html += '<div class="home-deal"><h4>45 Maple Ave</h4><p class="cap">Seller \u00b7 closes Apr 30</p>' + stops(n) + '<p class="state ' + d[0] + '">' + d[1] + '</p></div>';
+    } else html += '<p class="none">No open deals right now.</p>';
+    var list = rows.length ? '<div class="wash"><h3>While you slept</h3><ol id="brief">' + rows.map(function (r) {
+      return '<li><time>' + r.time + '</time><p>' + r.text + '</p></li>';
+    }).join('') + '</ol></div>' : '';
+    // On a wide screen it fills whichever side is shorter. On a phone it always comes last.
+    html += (cards.length ? '' : list) + '</div><div><div class="head"><h3>Leads</h3><button type="button" class="more js-only" data-tab="leads">All ' + leads.length + '</button></div><ul class="counts" id="counts">';
+    STATUSES.forEach(function (s) {
+      var who = leads.filter(function (l) { return l.status === s; });
+      if (who.length) html += '<li><b>' + s + '</b><span>' + who.map(function (l) { return short(l.name); }).join(', ') + '</span><strong class="mono">' + who.length + '</strong></li>';
     });
+    html += '</ul>' + (cards.length ? list : '');
+    return html + '</div></div>';
+  }
+
+  function check(state, name, note) { return '<li class="' + state + '"><i></i><b>' + name + '</b><span>' + note + '</span></li>'; }
+  function deals(n) {
+    if (!hasDeal(n)) {
+      return '<div class="empty"><h3>No open deals right now.</h3><p>Forward a signed offer and the deal opens itself.</p><a class="btn" href="#offer">Forward the offer</a></div>';
+    }
+    var open = missing(n), d = detail(n), tag = d[0] === 'need' ? 'Due ' + when(n) : 'On track';
+    var html = '<div class="cols"><div><div class="wash hero"><p class="tag ' + d[0] + '">' + tag + '</p><h3>45 Maple Ave</h3><p class="cap">Seller sale \u00b7 closes Apr 30</p>' +
+      stops(n, true) + '<p class="state ' + d[0] + '">' + d[1] + '</p>' +
+      '<dl><div><dt>Price</dt><dd>$912,000</dd></div><div><dt>Deposit</dt><dd>$45,000 <span>Received</span></dd></div></dl></div>' +
+      '<h3>Checklist</h3>' +
+      '<h4 class="cap">Needed</h4><ul class="checks">' + (open ? check(warned(n) ? 'need' : 'open', 'Financing waiver', 'Due Mar 9') : '<li class="nil">Nothing needed right now.</li>') + '</ul>' +
+      '<h4 class="cap">Waiting</h4><ul class="checks">' + check('wait', 'Additional deposit receipt', 'Only if there is a second deposit') + '</ul>' +
+      '<h4 class="cap">Done</h4><ul class="checks">' + (open ? '' : check('in', 'Financing waiver', 'On file since Mar ' + n.firm)) + check('in', 'Deposit receipt', 'On file since Mar 3') + '</ul></div><div>';
+    html += '<div class="box"><h3>Submit to your deals team</h3>' + (n.submit === 'sent'
+      ? '<p class="done" id="deal-sent">Submitted to the deals team.</p>'
+      : (open ? '<p class="cap need">1 thing they will ask for</p><p class="ask-for">Financing waiver is not on file</p>' : '') +
+        '<button type="button" class="btn wide" data-task="submit">Draft the submission</button><p class="note">You see the email before anything sends.</p>') + '</div>';
+    html += '<div class="wash"><h3>Documents</h3><ul class="docs"><li>Accepted offer<span class="mono">Mar 2</span></li><li>Deposit receipt<span class="mono">Mar 3</span></li>' +
+      (open ? '' : '<li>Waiver<span class="mono">Mar ' + n.firm + '</span></li>') + '</ul><p class="note">Filed in your Google Drive.</p></div>';
+    return html + '</div></div>';
+  }
+  function leadCard(l) {
+    return '<li><h3>' + l.name + '</h3>' + badge(l.status) + '<p>' + l.text + '</p>' + (l.note ? '<p class="lead-note"><b>Your note</b> ' + l.note + '</p>' : '') + '<p class="cap">Last ' + l.time + '</p></li>';
+  }
+
+  /* what the ask bar can do tonight: the first two that fit are offered */
+  var TASKS = {
+    submit: { say: 'Submit 45 Maple to your deals team', step: 'Drafting the submission for 45 Maple Ave', fits: function (n) { return hasDeal(n) && n.submit !== 'sent'; } },
+    note: { say: 'Note for Sarah: prefers mornings', step: 'Adding a note for Sarah Okafor', fits: function (n) { return n.note !== 'done'; }, reply: 'Noted for Sarah Okafor: "Prefers mornings."' },
+    visit: { say: 'Email Helen to set up a visit', step: 'Drafting the email to Helen Park', to: 'Helen Park', subject: 'A time to see your place', text: "Hi Helen, I'd like to come by and see your place before the spring. What day works for you?", fits: function (n) { return n.a === 'auto' || n.a === 'sent'; } },
+    thanks: { say: 'Thank Marcus for the waiver', step: 'Drafting the email to Marcus Bell', to: 'Marcus Bell', subject: 'Financing waiver, 45 Maple Ave', text: 'Hi Marcus, the financing waiver is in our file. Thank you for getting it over so quickly.', fits: function (n) { return n.chase === 'done'; } },
+    call: { say: 'Email Sarah to set up a call', step: 'Drafting the email to Sarah Okafor', to: 'Sarah Okafor', subject: 'A call about 12 Oak', text: "Hi Sarah, can we talk about 12 Oak this morning? Tell me what time works and I'll call you.", fits: function (n) { return n.c === 'sent'; } },
+    helen: { say: 'Note for Helen: wants to sell in the spring', step: 'Adding a note for Helen Park', fits: function () { return true; }, reply: 'Noted for Helen Park: "Wants to sell in the spring."' }
+  };
+  function chips(n) {
+    return Object.keys(TASKS).filter(function (k) { return !extra[k] && TASKS[k].fits(n); }).slice(0, 2).map(function (k) {
+      return '<button type="button" data-task="' + k + '">' + TASKS[k].say + '</button>';
+    }).join('');
+  }
+
+  function brief() {
+    var n = night();
+    $('#skipped').style.display = n.skipped ? '' : 'none';
+    $('#home').innerHTML = home(n);
+    $('#deals').innerHTML = deals(n);
+    $('#leadlist').innerHTML = people(n).map(leadCard).join('');
+    $('#chips').innerHTML = chips(n);
+    $('#same').textContent = !n.skipped && (S.b === 'sent' || n.due || n.note && !after.note || n.submit && !after.submit) ? 'The same assistant you just texted.' : 'The same assistant you text.';
+  }
+
+  function autoSwitch(yes) {
+    S.auto = yes;
+    ['', '5'].forEach(function (n) {
+      $('#auto' + n).setAttribute('aria-checked', yes);
+      $('#autoword' + n).textContent = yes ? 'on' : 'off';
+    });
+    $('#autohelp').textContent = yes ? 'New leads get a reply without you.' : 'Replies wait for you to send them.';
+  }
+  // Switched here it is morning, so it only changes what happens next, not what already went out.
+  $('#auto5').addEventListener('click', function () { autoSwitch(!S.auto); });
+
+  /* tabs */
+  var tabs = $$('#dash [role="tab"]');
+  function tab(name, from) {
+    tabs.forEach(function (t) {
+      var yes = t.id === 'tab-' + name;
+      t.setAttribute('aria-selected', yes);
+      t.tabIndex = yes ? 0 : -1;
+      $('#' + t.getAttribute('aria-controls')).hidden = !yes;
+      if (yes && from === 'keys') t.focus();
+    });
+    if (from !== 'link') return;
+    focus($('#' + name));
+    var top = $('#dash').getBoundingClientRect().top;
+    if (top < 60) window.scrollBy({ top: top - 80, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { tab(t.id.slice(4)); });
+    t.addEventListener('keydown', function (e) {
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      tab(tabs[(to + tabs.length) % tabs.length].id.slice(4), 'keys');
+    });
+  });
+
+  /* the sheet that rises from the ask bar */
+  var sheet = $('#sheet'), sheetBody = $('#sheet-body');
+  function behind(yes) { $$('#dash > .tabs, #dash > .panel, #askbar').forEach(function (el) { el.inert = yes; }); }
+  function closeSheet() {
+    if (sheet.hidden) return;
+    finish('sheet');
+    sheet.hidden = true;
+    behind(false);
+    $('#askbox').classList.remove('full');
+    $('#askbox span').textContent = 'Ask your assistant to do something';
+    focus($('#chips button') || $('#dash [aria-selected="true"]'));
+  }
+  function approval(key, n) {
+    var t = TASKS[key], sub = key === 'submit';
+    var html = '<div class="approval"><p class="cap">Ready to ' + (sub ? 'submit' : 'send') + ' \u00b7 from your Gmail</p>' +
+      '<p class="kv"><span>To</span><b>' + (sub ? 'Your deals team' : t.to) + '</b></p><p class="kv"><span>Subject</span><b>' + (sub ? 'Deal submission: 45 Maple Ave' : t.subject) + '</b></p>';
+    html += sub
+      ? '<p>45 Maple Ave. Seller sale. Closing Apr 30.</p><p><b>Attached:</b> accepted offer, deposit receipt' + (missing(n) ? '.' : ', waiver.') + '</p>' + (missing(n) ? '<p class="amber">Still outstanding: financing waiver.</p>' : '')
+      : '<p>' + t.text + '</p><p class="note">Plus your sign-off and signature.</p>';
+    return html + '</div><button type="button" class="btn wide" data-approve="' + key + '">Approve and ' + (sub ? 'submit' : 'send') + '</button><p class="note">Nothing sends until you approve.</p>';
+  }
+  // The same request made here or by text in scene 4 is one request: keep both places in step.
+  function mirror(key, value) {
+    var turn = $('[data-turn="' + key + '"]');
+    if (!S[key]) { $('#thread').appendChild(turn); on(turn); turn.classList.add('said'); $('[data-ask="' + key + '"]').disabled = true; after[key] = true; }
+    if (value === 'sent') { after[key] = true; $('#okbox').style.display = 'none'; $('#submitted').style.display = ''; }
+    var was = played;
+    did(key, value, format(now[5]));
+    if (!was) { played = false; brief(); }
+  }
+  function task(key) {
+    var t = TASKS[key], html = '<p class="mine-ask">' + t.say + '</p>';
+    ['due', 'note', 'submit'].forEach(finish);
+    $('#askbox').classList.add('full');
+    $('#askbox span').textContent = t.say;
+    sheetBody.innerHTML = html + '<p class="step-now">' + t.step + '</p>';
+    sheet.hidden = false;
+    behind(true);
+    focus($('#sheet-title'));
+    bring($('.sheet'));
+    play('sheet', [[850, function () {
+      pass(5, 1);
+      if (t.reply) {
+        if (key === 'note') mirror('note', 'done');
+        extra[key] = true; brief();
+        sheetBody.innerHTML = html + '<p class="done">' + t.reply + '</p>';
+        say(t.reply);
+      } else {
+        if (key === 'submit' && S.submit !== 'ready') mirror('submit', 'ready');
+        sheetBody.innerHTML = html + approval(key, night());
+        focus($('[data-approve]'));
+        say('An email is ready. Nothing sends until you approve.');
+      }
+      bring($('.sheet'));
+    }]]);
+  }
+  function approve(key) {
+    var t = TASKS[key];
+    if (key === 'submit') { if (S.submit !== 'ready') return; mirror('submit', 'sent'); }
+    extra[key] = true;
+    brief();
+    sheetBody.innerHTML = '<p class="mine-ask">' + t.say + '</p><p class="done" tabindex="-1">' + (key === 'submit' ? 'Submitted to your deals team' : 'Sent to ' + t.to) + ' from your Gmail.</p>';
+    focus($('.done', sheetBody));
+    say($('.done', sheetBody).textContent);
+  }
+  $('#dash').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b && b.dataset.tab) tab(b.dataset.tab, 'link');
+    else if (b && b.dataset.task) task(b.dataset.task);
+    else if (b && b.dataset.approve) approve(b.dataset.approve);
+    else if (e.target === sheet || b && b.id === 'sheet-close') closeSheet();
+  });
+  $('#dash').addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  // Links between scenes, including the ones the dashboard draws later.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'), to = a && $(a.getAttribute('href'));
+    if (!to) return;
+    e.preventDefault();
+    Object.keys(runs).forEach(finish);
+    if (a.dataset.mail && S[a.dataset.mail]) show(a.dataset.mail);
+    to.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+    var head = $('h1, h2', to);
+    head.tabIndex = -1; focus(head);
   });
 
   days(); due(); brief(); look();

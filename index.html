@@ -294,26 +294,62 @@
 <!-- 5. 7:00 AM -->
 <section class="scene s5" id="morning" data-scene="5" aria-labelledby="h5">
   <div class="say"><h2 id="h5" tabindex="-1">Morning. Here's your night.</h2></div>
-  <div class="brief" data-ui>
-    <svg class="mug" viewBox="0 0 300 300" aria-hidden="true">
-      <ellipse cx="160" cy="166" rx="116" ry="112" fill="#EFEAF9"/>
-      <circle cx="150" cy="154" r="108" fill="#fff" stroke="#DCD5EF" stroke-width="2"/>
-      <circle cx="150" cy="154" r="76" fill="none" stroke="#E9E4F6" stroke-width="2"/>
-      <path d="M199 112c26-34 62-26 58 4-3 22-24 34-46 32" fill="none" stroke="#CFC7E6" stroke-width="17" stroke-linecap="round"/><path d="M199 112c26-34 62-26 58 4-3 22-24 34-46 32" fill="none" stroke="#fff" stroke-width="12.5" stroke-linecap="round"/>
-      <circle cx="150" cy="154" r="66" fill="#fff" stroke="#CFC7E6" stroke-width="2.5"/>
-      <circle cx="150" cy="154" r="57" fill="#4A2F23"/>
-      <path d="M97 140a55 55 0 0 1 48-41" fill="none" stroke="#8A6250" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <p class="brief-lead" id="lead">Your morning brief: nothing needs you today.</p>
-    <ol id="brief">
+  <p class="skipped js-only" id="skipped">You skipped ahead, so this is how it would have gone.</p>
+  <div class="dash" id="dash" data-ui>
+    <div class="tabs js-only" role="tablist" aria-label="Your dashboard">
+      <button type="button" role="tab" id="tab-home" aria-controls="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" id="tab-deals" aria-controls="deals" aria-selected="false" tabindex="-1">Deals</button>
+      <button type="button" role="tab" id="tab-leads" aria-controls="leads" aria-selected="false" tabindex="-1">Leads</button>
+    </div>
+
+    <div class="panel" id="home" role="tabpanel" aria-label="Home" tabindex="-1">
+      <p class="stamp">Updated 7:00 AM</p>
+      <p class="headline" id="lead">Nothing needs you today.</p>
+      <div class="cols"><div>
+      <div class="head"><h3>Deals</h3><button type="button" class="more js-only" data-tab="deals">Open deal</button></div>
+      <div class="home-deal">
+      <h4>45 Maple Ave</h4>
+      <p class="cap">Seller · closes Apr 30</p>
+      <ol class="stops">
+      <li class="in"><i></i><b>Accepted</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Deposit</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Conditions</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Firm</b><span class="sr">: done</span></li>
+      <li class="now"><i></i><b>Closing</b><span class="sr">: in progress</span></li></ol>
+      <p class="state ok">On track.</p></div>
+      <div class="wash"><h3>While you slept</h3>
+      <ol id="brief">
       <li><time>11:49 PM</time><p>Told Devon Reid that 45 Maple takes offers Tuesday.</p></li>
       <li><time>11:54 PM</time><p>Answered Helen Park about selling in the spring.</p></li>
-      <li><time>11:56 PM</time><p>You replied to Sarah Okafor, who wants to offer on 12&nbsp;Oak.</p></li>
+      <li><time>11:56 PM</time><p>You replied to Sarah Okafor, who wants to offer on 12 Oak.</p></li>
       <li><time>12:21 AM</time><p>Opened 45 Maple from the offer you forwarded. Closing Apr 30.</p></li>
       <li><time>Mar 8</time><p>Chased the financing waiver. It's in, and 45 Maple is firm.</p></li>
+      <li><time>5:49 AM</time><p>Checked what's due this week.</p></li>
       <li><time>5:50 AM</time><p>Saved your note: Sarah prefers mornings.</p></li>
-      <li><time>5:52 AM</time><p>Submitted 45 Maple to your deals team.</p></li>
-    </ol>
+      <li><time>5:52 AM</time><p>Submitted 45 Maple to your deals team.</p></li></ol></div></div><div>
+      <div class="head"><h3>Leads</h3><button type="button" class="more js-only" data-tab="leads">All 3</button></div>
+      <ul class="counts" id="counts">
+      <li><b>Hot</b><span>Sarah O.</span><strong class="mono">1</strong></li>
+      <li><b>Waiting on their reply</b><span>Devon R., Helen P.</span><strong class="mono">2</strong></li></ul></div></div>
+    </div>
+    <div class="panel js-only" id="deals" role="tabpanel" aria-label="Deals" tabindex="-1" hidden></div>
+    <div class="panel js-only" id="leads" role="tabpanel" aria-label="Leads" tabindex="-1" hidden>
+      <button type="button" class="switch" id="auto5" role="switch" aria-checked="true"><span>Automatic replies: <b id="autoword5">on</b><small id="autohelp">New leads get a reply without you.</small></span><i aria-hidden="true"></i></button>
+      <ul id="leadlist"></ul>
+    </div>
+
+    <div class="askbar js-only" id="askbar">
+      <div class="chips" id="chips" role="group" aria-label="Pick something to ask for"></div>
+      <div class="askbox" id="askbox" aria-hidden="true"><span>Ask your assistant to do something</span><i><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></i></div>
+      <p class="same" id="same">The same assistant you just texted.</p>
+    </div>
+
+    <div class="sheet-wrap js-only" id="sheet" hidden>
+      <div class="sheet" role="dialog" aria-labelledby="sheet-title">
+        <div class="sheet-head"><h3 id="sheet-title" tabindex="-1">Your assistant</h3><button type="button" class="sheet-close" id="sheet-close"><span class="sr">Close</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button></div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
   </div>
   <div class="end">
     <a class="btn big" href="mailto:mohanad@getklosed.ca?subject=GetKlosed%20demo%20request">Book a demo</a>
