@@ -141,7 +141,7 @@
       c: { asked: ['need', 'Your reply is ready'], sent: ['ok', 'Sent'] }
     };
     var unread = 0;
-    ['a', 'b', 'c'].forEach(function (k) {
+    ['b', 'a', 'c'].forEach(function (k) {
       var row = $('[data-open="' + k + '"]'), w = S[k] && words[k][S[k]];
       if (!S[k]) { unread++; return; }
       row.classList.add('read');
@@ -479,9 +479,9 @@
     return t && { time: stamp[key], text: t.push ? t[0] : t, fix: t.push && t[1] };
   }
   var ASLEEP = [
-    { time: '11:52 PM', text: 'Answered Helen Park about selling in the spring.' },
-    { time: '11:53 PM', text: 'Devon Reid asked if 45 Maple is available. We need your answer.', fix: '#inbox' },
-    { time: '11:54 PM', text: 'Hot lead: Sarah Okafor wants to make an offer on 12 Oak. Your reply is ready.', fix: '#inbox' },
+    { time: '11:49 PM', text: 'Hot lead: Sarah Okafor wants to make an offer on 12 Oak. Your reply is ready.', fix: '#inbox' },
+    { time: '11:50 PM', text: 'Answered Helen Park about selling in the spring.' },
+    { time: '11:51 PM', text: 'Devon Reid asked if 45 Maple is available. We need your answer.', fix: '#inbox' },
     { time: '6:30 AM', text: 'Followed up with Omar Haddad, day 7, no answer yet.' }
   ];
   function brief() {
