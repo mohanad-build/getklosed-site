@@ -746,6 +746,14 @@
   });
   $('#dash').addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
+  /* ---------- coming soon: each picture moves only while it is on screen ---------- */
+  if (window.IntersectionObserver) {
+    var watch = new IntersectionObserver(function (seen) {
+      seen.forEach(function (e) { e.target.classList.toggle('play', e.isIntersecting && !still.matches); });
+    }, { threshold: 0.4 });
+    $$('.stage').forEach(function (s) { watch.observe(s); });
+  }
+
   // Links between scenes, including the ones the dashboard draws later.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'), to = a && $(a.getAttribute('href'));
