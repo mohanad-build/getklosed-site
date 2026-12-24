@@ -21,7 +21,8 @@ body { background: #17142B; }
 /* ---- clock ---- */
 .clockbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; background: #17142B; color: #F5F2FF; transition: background-color .5s, color .5s; }
 .clock { font: 600 25px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.tomorning { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--violet-night); text-decoration: none; }
+.clockbar .signin { margin-left: 18px; font-size: 14px; }
+.tomorning { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--violet-night); text-decoration: none; }
 .tomorning:hover { text-decoration: underline; text-underline-offset: 4px; }
 [data-scene="2"] > .clockbar { background: #1C1737; }
 [data-scene="3"] > .clockbar { background: #262050; }
@@ -29,6 +30,7 @@ body { background: #17142B; }
 [data-scene="5"] > .clockbar { background: #fff; }
 [data-tone="day"] .tomorning { color: var(--violet-down); }
 .over .tomorning { visibility: hidden; }
+@media (max-width: 350px) { .clockbar .clock { font-size: 21px; } .clockbar .signin { margin-left: 12px; } }
 
 /* ---- scenes ---- */
 .scene { position: relative; padding: 28px var(--gutter) 88px; }
@@ -348,7 +350,8 @@ html:not(.js) [data-due="open"] { display: none; }
 @media (min-width: 1000px) {
   .top { position: sticky; top: 0; z-index: 19; transition: background-color .5s, color .5s; }
   .clockbar { height: 72px; margin-top: -72px; pointer-events: none; background: none !important; justify-content: center; gap: 28px; }
-  .clockbar > * { pointer-events: auto; }
+  .clockbar > * { pointer-events: auto; margin-left: 0; }
+  .clockbar .signin { display: none; } /* the header stays on screen here, and has its own */
   .clock { font-size: 27px; }
   .scene[id] { scroll-margin-top: 72px; }
   [data-scene="2"] > .top { background: #1C1737; }
