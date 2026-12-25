@@ -162,7 +162,6 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
   .s1 .table, .s4 .table { width: 100%; }
 }
 .s1 .table { position: relative; }
-.s1 .keys { display: none; }
 
 /* ---- the offer ---- */
 .s2 .say, .s3 .say { margin-bottom: 24px; }
@@ -247,15 +246,9 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .js .land.finished #forward { display: none; }
 .js .land .btn.big { width: 100%; }
 
-@media (min-width: 1000px) {
-  .s2 .line span.mono { font-size: 20px; line-height: 1.5; font-weight: 600; }
-  .s2 .line b { font-size: 21px; }
-  .s4 .screen { min-height: 620px; }
-  .s4 .thread { flex: 1; }
-}
-
 /* ---- tear-off days ---- */
 .flick { position: absolute; inset: 0; background: #B9A6E6; opacity: 0; pointer-events: none; }
+.street { display: none; } .walls { fill: var(--walls); } .dim { fill: var(--dim); } .up { fill: var(--up); }
 .s3 > *:not(.flick) { position: relative; }
 .tear { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
 .cal { position: relative; width: 148px; height: 158px; flex: none; }
@@ -291,20 +284,23 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 #phone3 .status time { visibility: hidden; }
 #phone3.busy .status time, html:not(.js) #phone3 .status time { visibility: visible; }
 .busy .lock { display: none; }
-@media (max-width: 999px) { .awake .lock { display: none; } }
+@media (max-width: 999px) { .awake .lock { display: none; } .js .s3:not(.awake) .low { display: none; } }
+.js .s3 .low { transition: transform .4s cubic-bezier(.2, .9, .3, 1), opacity .2s; }
+.js .s3:not(.awake) .low { visibility: hidden; opacity: 0; transform: translateY(80px); }
 
 /* ---- dawn ---- */
 .dawn { height: clamp(400px, 62vh, 700px); background: linear-gradient(#2B2456, #4A3F7D 26%, #8573AE 50%, #C9AFCB 70%, #F3D9CF 86%, #F6E7E4 100%); display: flex; align-items: flex-end; overflow: hidden; }
-.dawn svg { width: 100%; min-width: 1100px; flex: none; display: block; margin-bottom: -1px; }
+.dawn svg { --walls: url(#mist); --dim: #6F61A0; --up: #FFD978; width: 100%; min-width: 1100px; flex: none; display: block; margin-bottom: -1px; }
 
 /* ---- ask ---- */
 .s4 .say { margin-bottom: 26px; }
 .pale { background: #17142B; border-color: #17142B; outline-color: #3A3560; }
 .thread-to { text-align: center; font-weight: 600; font-size: 15px; padding: 8px 0 12px; border-bottom: 1px solid var(--hair); }
-.thread { padding: 16px 16px 4px; font-size: 16px; line-height: 1.42; display: flex; flex-direction: column; gap: 14px; }
-.js .thread { min-height: 150px; }
+.thread { padding: 14px 16px 24px; font-size: 16px; line-height: 1.42; display: flex; flex-direction: column; gap: 14px; }
+.then { font-size: 12.5px; color: var(--soft); text-align: center; margin-bottom: 2px; } .it + .me { margin-top: 8px; }
 .js .turn { display: none; }
 .js .turn.on { display: block; }
+.thread:has([data-turn="submit"].on) .past { display: none; } /* older texts scroll away, as they do */
 .me { width: fit-content; max-width: 84%; margin-left: auto; background: #2B2650; color: #fff; padding: 10px 15px; border-radius: 20px 20px 6px 20px; }
 .it { width: fit-content; max-width: 90%; margin-top: 8px; background: #F1EDFB; padding: 11px 15px; border-radius: 20px 20px 20px 6px; }
 html:not(.js) [data-due="open"] { display: none; }
@@ -318,7 +314,7 @@ html:not(.js) [data-due="open"] { display: none; }
 .papers li::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 12px; height: 15px; background: repeating-linear-gradient(#CFC8B4 0 1px, #0000 1px 7px); }
 .pack .btn { margin-top: 10px; }
 .pack .done { margin-top: 10px; font-size: 16px; }
-.asks { display: grid; gap: 8px; padding: 14px 16px 20px; }
+.asks { display: grid; gap: 9px; max-width: 400px; width: 100%; margin: 20px auto 0; }
 .asks button { min-height: 50px; padding: 8px 18px; border-radius: 25px; border: 2px solid var(--violet); color: var(--violet-down); font-weight: 600; font-size: 15.5px; line-height: 1.25; }
 .asks button:hover { background: var(--wash); }
 .asks button:first-child { background: var(--violet); color: #fff; } .asks button:first-child:hover { background: var(--violet-down); }
@@ -606,48 +602,78 @@ html:not(.js) .panel { padding-bottom: 24px; }
   [data-tone="day"] > .top .logo-word .k { color: var(--violet); }
   [data-tone="day"] > .top :focus-visible { outline-color: var(--violet); }
 
-  .scene { padding: 56px var(--gutter) 120px; }
-  .s1, .s4 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 48px; min-height: calc(100vh - 72px); align-items: start; max-width: none; }
-  .s1, .s4 { grid-template-areas: "say phone" "next phone" ". skip"; grid-template-rows: auto 1fr auto; row-gap: 0; }
-  .s1 .say, .s4 .say { grid-area: say; padding-top: 40px; margin-bottom: 40px; } .s1 .table, .s4 .table { grid-area: phone; }
-  .go:not(.ready) { grid-area: skip; justify-self: center; margin-top: 10px; } .go.ready { grid-area: next; align-self: start; justify-self: start; margin: 0; width: auto; }
-  .s1 { padding-top: 28px; }
-  .s1 .keys { display: block; position: absolute; width: 215px; left: calc(50% - 430px); bottom: -46px; }
-  .s1 .screen { min-height: 670px; }
-  .s1 .reply, .s1 .row .prev { font-size: 17px; }
-  .s1 .msg { font-size: 20px; }
+  .scene { padding: 48px var(--gutter) 64px; }
+  .scene h2:not(.vh) { font-size: clamp(76px, 7vw, 116px); }
+  .s1, .s2, .s3, .s4 { display: grid; column-gap: 64px; min-height: calc(100vh - var(--bar)); align-content: center; }
+  .say { grid-area: say; } .table, .desk { grid-area: thing; align-self: center; }
+  .go:not(.ready) { grid-area: skip; justify-self: center; margin: 12px 0 0; } .go.ready { grid-area: next; align-self: start; justify-self: start; margin: 0; width: auto; }
+  .hold .go.ready { padding: 0 26px; }
+
+  /* 1. the whole street is asleep but one window */
+  .s1, .s4 { grid-template: "say thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) 410px; }
+  .s1 { align-content: stretch; padding-top: 24px; padding-bottom: 24px; overflow: clip; }
+  .s1 > *:not(.street) { position: relative; }
+  h1 { font-size: clamp(72px, calc(11.8vw - 42px), 132px); }
+  .s1 .say { padding-top: 6vh; margin-bottom: 44px; }
+  .street { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 250px; --walls: #241E45; --dim: #1A1632; --up: #1A1632; }
+  .s1 .screen { height: min(690px, calc(100vh - 200px)); min-height: 600px; }
+  .s1 .row .prev { font-size: 17px; }
+  .s1 .msg { font-size: 19px; }
   .s1 .views { flex: 1; }
   .phone { max-width: 410px; }
 
-  .s2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); column-gap: 64px; grid-template-areas: "say paper" "land land"; align-items: center; }
-  .s2 .say { grid-area: say; align-self: start; padding-top: 40px; } .s2 .desk { grid-area: paper; } .s2 .land { grid-area: land; }
-  .s2 .land { max-width: none; margin-top: 30px; width: 100%; grid-template-columns: 1fr auto auto; align-items: center; column-gap: 24px; bottom: 20px; }
-  .s2 #deal2 { grid-column: 1 / -1; }
-  .js .land .btn.big, .land .go.ready { width: auto; justify-self: start; }
-  .line { font-size: 16px; } .line b { font-size: 19px; } .line small { font-size: 15px; }
-  .line i { width: 40px; height: 40px; border-width: 5px; } .line::before, .line::after { top: 18px; }
-  .line .ok i { background-size: 30px; }
-  .deal { padding: 30px 36px 26px; }
+  /* 2. the paper on one side, the line it fills on the other */
+  .s2 { grid-template: "say thing" auto "land thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; }
+  .s2 .say { margin-bottom: 36px; }
+  .s2 .land { grid-area: land; max-width: none; width: 100%; margin: 0; gap: 18px; }
+  .js #deal2:not(.open) .deal-in { height: auto; }
+  .js .land .btn.big { width: auto; justify-self: start; }
+  .s2 .go.ready { margin-top: 18px; }
+  .deal { padding: 26px 22px 24px; } .deal-head { margin-bottom: 20px; }
+  .s2 .line span.mono { font-size: 17px; line-height: 1.5; font-weight: 600; }
+  .line i { width: 36px; height: 36px; border-width: 5px; } .line::before, .line::after { top: 16px; }
+  .line .ok i { background-size: 27px; }
 
-  .s3 { display: grid; grid-template-columns: minmax(0, 1fr) 410px; column-gap: 64px; grid-template-areas: "say phone" "tear phone" "deal phone"; grid-template-rows: auto auto 1fr; }
-  .s3 .say { grid-area: say; padding-top: 24px; } .s3 .tear { grid-area: tear; gap: 34px; margin: 18px 0 44px; } .s3 #deal3 { grid-area: deal; align-self: start; } .s3 .low { grid-area: phone; margin-top: 0; }
-  .s3 .line { font-size: 14px; } .s3 .line b { font-size: 16px; } .s3 .deal { padding: 26px 20px; }
-  .tear-hint { font-size: 20px; }
-  .stack { min-height: 440px; }
-  .phone .lock { padding: 66px 0 54px; }
+  /* 3. a big pad to tear; the phone only turns up when it has something to say */
+  .s3 { grid-template: "say thing" auto "deal thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) 620px; column-gap: 40px; }
+  .s3 .say { margin-bottom: 36px; }
+  .s3 #deal3 { grid-area: deal; margin-bottom: 26px; }
+  .s3 .tear, .s3 .low { grid-area: thing; align-self: center; margin: 0; }
+  .s3 .tear { justify-self: center; flex-direction: column; gap: 34px; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
+  .s3.awake .tear { transform: translateX(-190px) scale(.7); }
+  .s3 .low { justify-self: end; width: 380px; }
+  .cal { width: 330px; height: 372px; } .cal-mon { font-size: 28px; line-height: 66px; } .cal-mon::before, .cal-mon::after { width: 16px; height: 16px; top: 25px; left: 48px; } .cal-mon::after { left: auto; right: 48px; }
+  .cal-num { font-size: 190px; line-height: 226px; padding-right: 12px; } .cal-day { font-size: 27px; }
+  .tear-hint { font-size: 24px; max-width: none; }
+  .stack { min-height: 420px; }
+  .phone .lock { padding: 40px 0 44px; }
 
-  .s5 { padding: 90px var(--gutter) 110px; }
+  /* 4. what to text, next to where it lands */
+  .s4 { grid-template: "say thing" auto "asks thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) 410px; }
+  .s4 .say { padding-top: 28px; margin-bottom: 36px; }
+  .s4 .asks { grid-area: asks; justify-items: start; gap: 14px; margin: 0 0 28px; padding: 0; max-width: none; }
+  .asks button { min-height: 66px; padding: 10px 30px; border-radius: 33px 33px 33px 8px; font-size: 21px; }
+  .s4 .screen { min-height: 600px; }
+
+  .s5 { padding: 72px var(--gutter) 100px; }
   .soon { padding-top: 90px; padding-bottom: 110px; }
   .next { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 64px 32px; margin-top: 44px; max-width: 1296px; }
   .next > li { grid-column: span 2; } .next > li:nth-child(-n + 2) { grid-column: span 3; } .next > li:last-child { grid-column: span 2; }
   .next > li:nth-child(-n + 2) .stage { height: 340px; } .next > li:nth-child(-n + 2) .set { scale: 1.3; }
   .next > li:nth-child(-n + 2) > h3 { font-size: 28px; }
-  .dash { max-width: 1180px; }
+  .end { display: grid; grid-template: "what does" auto "act does" 1fr / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 72px; margin-top: 110px; }
+  .what { grid-area: what; font-size: clamp(40px, 4vw, 58px); line-height: 1.06; } .does { grid-area: does; margin: 0; align-self: start; } .act { grid-area: act; margin-top: 38px; }
+  .does li { padding: 24px 0; } .does li:first-child { padding-top: 4px; border: 0; }
   .cols { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 44px; }
   #leadlist { grid-template-columns: 1fr 1fr; }
   .chips, .askbox, .same { max-width: 820px; margin-left: auto; margin-right: auto; } .chips { justify-content: center; }
 }
-@media (min-width: 1000px) and (max-width: 1320px) { .s1 .keys { display: none; } }
+@media (min-width: 1600px) { :root { --gutter: calc((100vw - 1456px) / 2); } }
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .s1, .s4 { column-gap: 40px; }
+  .s3 { grid-template-columns: minmax(0, 1fr) 500px; } .s3 .low { width: 330px; } .s3.awake .tear { transform: translateX(-170px) scale(.48); } .s3 .stack { padding: 6px 10px 18px; }
+  .s2 .line b, .s3 .line b { font-size: 13px; } .s2 .line span.mono { font-size: 14px; } .deal { padding: 24px 14px 20px; }
+}
 @media (min-width: 1000px) and (max-width: 1199px) { .story { gap: 18px; padding-left: 50px; } .story .clock { font-size: 21px; } .way { flex-basis: 110px; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -392,7 +392,7 @@
   function warn() {
     var text = card('buzz');
     $('p:nth-child(2)', text).textContent = '45 Maple: financing condition due ' + (S.day === 8 ? 'tomorrow' : 'today') + '. Nothing on file yet.';
-    $('#phone3').classList.add('awake');
+    $('#days').classList.add('awake');
     on(text);
     buzz($('#phone3'));
     if (!S.chase) did('chase', 'buzz', 'Mar ' + S.day);
@@ -658,6 +658,7 @@
 
   function brief() {
     var n = night();
+    $('#pastanswer').style.display = S.b === 'sent' ? '' : 'none';
     $('#skipped').style.display = n.skipped ? '' : 'none';
     $('#today').innerHTML = today(n);
     $('#deals').innerHTML = deals(n);
