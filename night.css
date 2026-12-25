@@ -489,16 +489,16 @@ html:not(.js) .panel { padding-bottom: 24px; }
 [data-stage="reels"] { overflow: hidden; }
 
 .edge { fill: #D8D2BF; } .sheet-p { fill: #FFFDF6; stroke: #CFC8B4; stroke-width: .8; } .rule { fill: none; stroke: #DDD6C4; } .grid-p { fill: none; stroke: #DCD8EC; stroke-width: .7; }
-.pen { font: 400 19.5px 'Pen', cursive; fill: #23307A; stroke: #23307A; stroke-width: .35; } .pen.big { font-size: 18px; } .pen.sold { font-size: 16px; } .pen.mid { font-size: 17px; } .pen.sm { font-size: 15.5px; }
+.pen { font: 400 19.5px 'Pen', cursive; fill: #23307A; stroke: #23307A; stroke-width: .35; } .pen.big { font-size: 18px; } .pen.sold { font-size: 16px; } .pen.mid { font-size: 14.5px; } .pen.sm { font-size: 15.5px; }
 .stroke { fill: none; stroke: #23307A; stroke-width: 1.4; stroke-linecap: round; }
 .line-p, .sketch { fill: none; stroke: #221F33; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .type { font-size: 12.5px; fill: #221F33; } .type.b { font-size: 13.5px; font-weight: 650; } .type.mono { font: 600 12px var(--mono); letter-spacing: -.03em; } .stage .w { fill: #fff; }
 .head { font: 750 23px var(--display); letter-spacing: -.03em; fill: #221F33; } .head.w { font-size: 20px; }
 .mark-p, .hl { fill: var(--marker); } .hl { mix-blend-mode: multiply; } .band { fill: #3C3472; }
 .crop, .bar-p, .box-p { fill: none; stroke: #221F33; stroke-width: 1; } .bar-p { stroke-width: 2; } .box-p { stroke-width: 1.4; }
-.tick { fill: none; stroke: var(--ok); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; } .tick.red { stroke: #C8371F; stroke-width: 4; }
+.tick { fill: none; stroke: var(--ok); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
 .stamped { fill: none; stroke: var(--ok); stroke-width: 3; opacity: .92; } .stamped text { font: 800 18.5px var(--display); letter-spacing: .04em; fill: var(--ok); stroke: none; } .stamped .specks { stroke: #FFFDF6; stroke-width: 1.6; }
-.stamper { opacity: 0; } .press .before { opacity: 0; } .tap-p { fill: #7C3AED33; stroke: #7C3AED; stroke-width: 2; opacity: 0; }
+.stamper { opacity: 0; } .press .before, .rim { opacity: 0; } .tint { fill: var(--marker); stroke: none; } .tape { fill: #E9DDB6; opacity: .9; } .thin { stroke-width: 1; } .tap-p { fill: #7C3AED33; stroke: #7C3AED; stroke-width: 2; opacity: 0; }
 
 /* The still picture is the finished one. These only run while the picture is on screen. */
 .play * { transform-box: fill-box; transform-origin: center; animation: 9s cubic-bezier(.35, .5, .4, 1) infinite; }
@@ -547,14 +547,23 @@ html:not(.js) .panel { padding-bottom: 24px; }
 @keyframes wg { 0%, 64% { clip-path: inset(-20% 100% -20% 0); } 70%, 100% { clip-path: inset(-20% -5% -20% 0); } }
 @keyframes wh { 0%, 70% { clip-path: inset(-20% 100% -20% 0); } 78%, 100% { clip-path: inset(-20% -5% -20% 0); } }
 
-.play .a2 { animation-name: k1; } .play .b3 { animation-name: k2; } .play .c2 { animation-name: k3; }
-@keyframes k1 { 0%, 8% { clip-path: inset(-10% 110% -10% -10%); } 12%, 100% { clip-path: inset(-10%); } }
-@keyframes k2 { 0%, 16% { clip-path: inset(-10% 110% -10% -10%); } 20%, 100% { clip-path: inset(-10%); } }
-@keyframes k3 { 0%, 24% { clip-path: inset(-10% 110% -10% -10%); } 28%, 100% { clip-path: inset(-10%); } }
-.play .d1 { animation-name: p1; } .play .d2 { animation-name: p2; } .play .d3 { animation-name: p3; }
-@keyframes p1 { 0%, 32% { clip-path: inset(-20% 100% -20% 0); } 38%, 100% { clip-path: inset(-20% -5% -20% 0); } }
-@keyframes p2 { 0%, 38% { clip-path: inset(-20% 100% -20% 0); } 45%, 100% { clip-path: inset(-20% -5% -20% 0); } }
-@keyframes p3 { 0%, 45% { clip-path: inset(-20% 100% -20% 0); } 52%, 100% { clip-path: inset(-20% -5% -20% 0); } }
+/* three taped photos come off the desk and stack up in the phone */
+.play .photo * { animation: none; }
+.play .ph1 { animation-name: d1; } .play .ph2 { animation-name: d2; } .play .ph3 { animation-name: d3; }
+.play .photo .rim { animation: rim 9s infinite; } .play .ph2 .rim { animation-name: rim2; } .play .ph3 .rim { animation-name: rim3; }
+@keyframes d1 { 0% { opacity: 0; transform: translate(-1px, 16px) rotate(-6deg) scale(.95); } 3%, 20% { opacity: 1; transform: translate(-1px, 16px) rotate(-6deg) scale(.95); } 28%, 100% { transform: none; } }
+@keyframes d2 { 0%, 3% { opacity: 0; transform: translate(118px, -46px) rotate(5deg) scale(.95); } 6%, 26% { opacity: 1; transform: translate(118px, -46px) rotate(5deg) scale(.95); } 34%, 100% { transform: none; } }
+@keyframes d3 { 0%, 6% { opacity: 0; transform: translate(60px, -20px) rotate(-3deg) scale(.95); } 9%, 32% { opacity: 1; transform: translate(60px, -20px) rotate(-3deg) scale(.95); } 40%, 100% { transform: none; } }
+@keyframes rim { 0%, 18% { opacity: 1; } 23%, 100% { opacity: 0; } }
+@keyframes rim2 { 0%, 25% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes rim3 { 0%, 30% { opacity: 1; } 35%, 100% { opacity: 0; } }
+.play .case { animation-name: case; } .play .over { animation-name: over; } .play .roll { animation-name: roll; } .play .credit { animation-name: credit; } .play .roll *, .play .over > g, .play .over path { animation: none; } .play .over > g { transform-box: view-box; transform-origin: 0 0; }
+@keyframes case { 0%, 17% { opacity: 0; } 21%, 100% { opacity: 1; } }
+@keyframes over { 0%, 42% { opacity: 0; } 45%, 100% { opacity: 1; } }
+@keyframes roll { 0%, 54% { opacity: 0; transform: scale(.4); } 58%, 100% { opacity: 1; transform: none; } }
+@keyframes credit { 0%, 41% { opacity: 0; } 46%, 100% { opacity: 1; } }
+.play .d1 { animation-name: p1; }
+@keyframes p1 { 0%, 45% { clip-path: inset(-20% 100% -20% 0); } 53%, 100% { clip-path: inset(-20% -5% -20% 0); } }
 .play .before { animation-name: before; animation-timing-function: step-end; } .play .before * { animation: none; } .play .tap-p { animation-name: tapped; }
 @keyframes before { 0% { opacity: 1; } 66%, 97% { opacity: 0; } 98% { opacity: 1; } }
 @keyframes tapped { 0%, 60% { opacity: 0; transform: scale(1.3); } 64% { opacity: 1; transform: scale(.7); } 67% { opacity: 1; transform: scale(.7); } 74%, 100% { opacity: 0; transform: scale(1.7); } }
