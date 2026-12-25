@@ -182,6 +182,7 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .attach .cue { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); margin: 0; padding: 10px 20px; border-radius: 22px; font-size: 16px; line-height: 24px; white-space: nowrap; }
 .attach:hover .cue { background: var(--violet-down); }
 .opened .attach { display: none; }
+.js .s2:not(.opened) .desk { pointer-events: none; } .js .s2 .attach { pointer-events: auto; } /* the folded-away part must not cover Skip ahead */
 .folds { position: absolute; left: 10px; right: 10px; top: 0; perspective: 1500px; }
 .fold { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transform-style: preserve-3d; }
 .js .fold .paper { transform: none; transition: none; backface-visibility: hidden; }
