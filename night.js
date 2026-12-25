@@ -781,9 +781,21 @@
   if (window.IntersectionObserver) {
     var watch = new IntersectionObserver(function (seen) {
       seen.forEach(function (e) { e.target.classList.toggle('play', e.isIntersecting && !still.matches); });
-    }, { threshold: 0.4 });
+    }, { threshold: 0.6 });
     $$('.stage').forEach(function (s) { watch.observe(s); });
   }
+
+  // The row of cards: the arrow keys move a card at a time, and it is only a stop when it can scroll.
+  var rail = $('#rail');
+  function railStop() { if (rail.scrollWidth > rail.clientWidth + 2) rail.tabIndex = 0; else rail.removeAttribute('tabindex'); }
+  rail.addEventListener('keydown', function (e) {
+    var way = { ArrowRight: 1, ArrowLeft: -1 }[e.key], cards = $$('li', rail);
+    if (!way || rail.scrollWidth <= rail.clientWidth + 2) return;
+    e.preventDefault();
+    rail.scrollBy({ left: way * (cards[1].offsetLeft - cards[0].offsetLeft), behavior: still.matches ? 'auto' : 'smooth' });
+  });
+  window.addEventListener('resize', railStop);
+  railStop();
 
   // Links between scenes, including the ones the dashboard draws later.
   document.addEventListener('click', function (e) {
