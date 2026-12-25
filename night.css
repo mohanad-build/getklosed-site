@@ -635,7 +635,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
 
   /* 2. the paper on one side, the line it fills on the other */
   .s2 { grid-template: "say thing" auto "land thing" auto "next thing" 1fr ". skip" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; }
-  .s2 .say { margin-bottom: 36px; }
+  .s2 .desk { align-self: start; margin-top: 8px; } .s2 .say { margin-bottom: 36px; }
   .s2 .land { grid-area: land; max-width: none; width: 100%; margin: 0; gap: 18px; }
   .letter { max-width: 560px; padding: 20px 26px 40px; font-size: 17px; } .letter .subject { font-size: 21px; }
   .js .s2.arrived:not(.opened) .desk { transform: translateY(calc(var(--rest) / 2)); } .attach .cue { bottom: -40px; font-size: 18px; padding: 12px 26px; border-radius: 26px; }
@@ -651,7 +651,8 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .s3 .say { margin-bottom: 36px; }
   .s3 #deal3 { grid-area: deal; margin-bottom: 26px; }
   .s3 .week { grid-area: week; margin: 0 0 26px; }
-  .s3 .tear, .s3 .low { grid-area: thing; align-self: center; margin: 0; }
+  .s3 .tear, .s3 .low { grid-area: thing; align-self: start; margin: max(0px, calc((100vh - 624px) / 2)) 0 0; } /* measured from the screen, so nothing moves when Next appears */
+  .s3 .low { margin-top: max(0px, calc((100vh - 694px) / 2)); }
   .s3 .tear { justify-self: center; flex-direction: column; gap: 34px; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
   .s3.awake .tear { transform: translateX(-190px) scale(.7); }
   .s3 .low { justify-self: end; width: 380px; }
