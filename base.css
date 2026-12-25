@@ -52,6 +52,7 @@ ol, ul { list-style: none; }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 22px var(--gutter) 30px; border-top: 1px solid var(--hair); font-size: 14px; color: var(--soft); background: #fff; }
 .foot nav { display: flex; gap: 22px; }
+.foot .signin { font: inherit; }
 .foot nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foot nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 

@@ -30,6 +30,10 @@ body { background: #17142B; }
 .scrolled .who-we-are .logo-mark { transform: none; margin-right: 8px; }
 .story { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .clock { font: 600 22px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.signin.off { visibility: hidden; }
+html:not(.js) .top { position: static; }
+.top .btn { transition: background-color .3s, box-shadow .3s; }
+body:not(.ending) .top .btn { background: none; box-shadow: inset 0 0 0 1.5px #7A6FB0; color: inherit; }
 .clockbar .signin { margin-left: auto; font-size: 14px; }
 .tomorning { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--violet-night); text-decoration: none; }
 .tomorning:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -44,15 +48,16 @@ body { background: #17142B; }
 /* ---- scenes ---- */
 .scene { position: relative; padding: 28px var(--gutter) 88px; }
 .scene[id] { scroll-margin-top: var(--bar); }
-.go { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; font-weight: 600; font-size: 16px; text-decoration: none; border-radius: 14px; color: var(--violet-night); }
-.go .go-skip { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+/* Next always sits in the page, never over it. Until then this is a quiet way past the scene. */
+.go { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 18px auto 0; padding: 0 10px; font-weight: 500; font-size: 14px; text-decoration: none; border-radius: 14px; color: #ABA5CB; }
+.go .go-skip:hover { text-decoration: underline; text-underline-offset: 4px; }
 .go .go-next { display: none; }
-.go.ready { background: var(--violet); color: #fff; padding: 0 26px; }
+.go.ready { width: 100%; max-width: 400px; min-height: 58px; font-weight: 600; font-size: 18px; background: var(--violet); color: #fff; padding: 0 26px; }
 .go.ready:hover { background: var(--violet-down); }
 .go.ready .go-skip { display: none; }
 .go.ready .go-next { display: inline; }
-.s4 .go { color: var(--violet-down); }
-.s4 .go.ready { color: #fff; }
+.hold .go.ready { background: none; box-shadow: inset 0 0 0 1.5px #6B6496; } /* something on the phone wants an answer first */
+.s4 .go:not(.ready), .s4.hold .go { color: var(--soft); }
 
 /* ---- the phone ---- */
 .phone { position: relative; width: 100%; max-width: 400px; margin: 0 auto; border-radius: 50px; padding: 11px; background: #07060E; border: 1px solid #4A4470; outline: 3px solid #252040; outline-offset: -4px; }
@@ -147,15 +152,9 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
   .s1, .s4 { display: flex; flex-direction: column; }
   .s1 h1 { margin-bottom: 26px; }
   .s1 .table, .s4 .table { width: 100%; }
-  .s1 .go, .s4 .go { align-self: center; margin-top: 14px; }
-  .s1 .go.ready, .s4 .go.ready { width: 100%; max-width: 400px; min-height: 58px; font-size: 18px; }
-}
-@media (max-width: 699px) {
-  .s1:not(.hold) .go.ready, .s4:not(.hold) .go.ready { position: sticky; bottom: 12px; z-index: 6; }
 }
 .s1 .table { position: relative; }
 .s1 .keys { display: none; }
-.s1 .go { position: relative; }
 
 /* ---- the offer ---- */
 .s2 .say, .s3 .say { margin-bottom: 24px; }
@@ -207,23 +206,21 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .deal-note { margin: 14px 6px 0; font-size: 15px; line-height: 1.4; min-height: 21px; }
 
 .land { max-width: 470px; margin: 22px auto 0; }
-.js .land { position: sticky; bottom: 12px; z-index: 6; display: grid; gap: 10px; }
+.js .land { display: grid; gap: 10px; }
 .js #deal2 { position: relative; }
 .drop { position: absolute; inset: 8px; display: grid; place-items: center; border: 2px dashed #A9A2C6; border-radius: 16px; font-weight: 600; font-size: 16px; text-align: center; padding: 10px; }
 .js #deal2:not(.open) { background: #241E48; color: #F5F2FF; }
 .js #deal2:not(.open) .deal-in { visibility: hidden; }
 .js #deal2:not(.open) .deal-in { height: 60px; overflow: hidden; }
 @media (max-width: 999px) {
-  .js .s2 .land { bottom: 0; max-width: none; margin: 18px calc(var(--gutter) * -1) 0; padding: 12px var(--gutter) 10px; background: #1D183A; grid-template-columns: minmax(0, 1fr) auto; justify-content: center; }
-  .js .s2 .land > * { grid-column: 1 / -1; width: 100%; max-width: 560px; justify-self: center; }
+  .js .s2 .land:not(.finished) { position: sticky; bottom: 0; z-index: 6; max-width: none; margin: 18px calc(var(--gutter) * -1) 0; padding: 12px var(--gutter) 10px; background: #1D183A; justify-items: center; }
+  .js .s2 .land > * { width: 100%; max-width: 560px; }
   .js .s2 .land:not(.finished) #forward { order: -1; }
-  .js .s2 .land:not(.finished) #deal2 { grid-column: 1; width: auto; justify-self: start; background: none; padding: 0; border-radius: 0; }
+  .js .s2 .land:not(.finished) #deal2 { width: auto; background: none; padding: 0; border-radius: 0; }
   .js .s2 .land:not(.finished) .deal-in { display: none; }
   .js .s2 .land:not(.finished) .drop { position: static; border: 0; padding: 0; min-height: 44px; font-size: 15px; font-weight: 500; }
-  .js .s2 .land.finished .go:not(.ready) { display: none; }
   .js .s2 .land .fine-pointer { display: none; }
   .js .s2 .land .coarse-pointer { display: inline; }
-  .js .s2 .land:not(.finished) .go { grid-column: 2; width: auto; justify-self: end; }
 }
 #deal2.open .drop { display: none !important; }
 .js #deal2.over:not(.open) { background: var(--marker); color: var(--ink); }
@@ -241,9 +238,6 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .js #deal2.read .deal-note, .js #deal2.read .st { visibility: visible; }
 .js .land.finished #forward { display: none; }
 .js .land .btn.big { width: 100%; }
-.land .go { justify-self: center; }
-.land .go:not(.ready) { min-height: 44px; background: #1D183A; padding: 0 14px; }
-.land .go.ready { width: 100%; min-height: 58px; font-size: 18px; }
 
 @media (min-width: 1000px) {
   .s2 .line span.mono { font-size: 20px; line-height: 1.5; font-weight: 600; }
@@ -285,8 +279,6 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .slip-doc svg { width: 92px; height: 28px; order: 2; margin-top: 6px; }
 .chip.doc { background: #FFFDF6; box-shadow: 0 0 0 1.5px #B9B095; font-family: var(--body); padding: 8px 12px; border-radius: 2px; }
 .low { margin-top: 20px; }
-.low .go { display: flex; margin: 18px auto 0; max-width: 400px; }
-.low .go.ready { min-height: 58px; font-size: 18px; position: sticky; bottom: 12px; z-index: 6; }
 
 #phone3 .status time { visibility: hidden; }
 #phone3.busy .status time, html:not(.js) #phone3 .status time { visibility: visible; }
@@ -321,6 +313,7 @@ html:not(.js) [data-due="open"] { display: none; }
 .asks { display: grid; gap: 8px; padding: 14px 16px 20px; }
 .asks button { min-height: 50px; padding: 8px 18px; border-radius: 25px; border: 2px solid var(--violet); color: var(--violet-down); font-weight: 600; font-size: 15.5px; line-height: 1.25; }
 .asks button:hover { background: var(--wash); }
+.asks button:first-child { background: var(--violet); color: #fff; } .asks button:first-child:hover { background: var(--violet-down); }
 .asks button:disabled { display: none; }
 
 /* ---- morning: the dashboard, drawn the way the product draws it ---- */
@@ -609,8 +602,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .s1, .s4 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 48px; min-height: calc(100vh - 72px); align-items: start; max-width: none; }
   .s1, .s4 { grid-template-areas: "say phone" "next phone" ". skip"; grid-template-rows: auto 1fr auto; row-gap: 0; }
   .s1 .say, .s4 .say { grid-area: say; padding-top: 40px; margin-bottom: 40px; } .s1 .table, .s4 .table { grid-area: phone; }
-  .go:not(.ready) { grid-area: skip; justify-self: center; } .s1 .go.ready, .s4 .go.ready { grid-area: next; align-self: start; justify-self: start; }
-  .go.ready { min-height: 60px; font-size: 18px; padding: 0 32px; }
+  .go:not(.ready) { grid-area: skip; justify-self: center; margin-top: 10px; } .go.ready { grid-area: next; align-self: start; justify-self: start; margin: 0; width: auto; }
   .s1 { padding-top: 28px; }
   .s1 .keys { display: block; position: absolute; width: 215px; left: calc(50% - 430px); bottom: -46px; }
   .s1 .screen { min-height: 670px; }

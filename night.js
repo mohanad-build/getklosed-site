@@ -36,7 +36,12 @@
   function on(el, yes) { el.classList.toggle('on', yes !== false); }
   function pinned() { return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bar'), 10); }
   function focus(el) { if (el) el.focus({ preventScroll: true }); }
-  function ready(n) { $('[data-go="' + n + '"]').classList.add('ready'); }
+  // Next has no fixed place on the screen, so bring it into view, but never lose what was just read.
+  function ready(n, keep) {
+    var go = $('[data-go="' + n + '"]');
+    go.classList.add('ready');
+    bring(go, keep);
+  }
 
   /* ---------- a run of steps that can always be finished at once ---------- */
   var runs = {};
@@ -90,6 +95,18 @@
     if (current === n) setClock(now[n]);
   }
 
+  /* ---------- one Sign in on the screen at a time: the one nearest what is being read ---------- */
+  var signins = [$('.end .signin'), $('.foot .signin'), $('.top .signin'), $('.clockbar .signin')];
+  function oneSignin() {
+    var bar = pinned(), used = false;
+    signins.forEach(function (a, i) {
+      var r = a.getBoundingClientRect();
+      var seen = r.width && r.top < window.innerHeight && r.bottom > (i < 2 ? bar : 0);
+      a.classList.toggle('off', !!used && !!seen);
+      used = used || seen;
+    });
+  }
+
   /* ---------- the sky and the clock follow the page ---------- */
   var scenes = $$('.scene'), dawn = $('#dawn'), queued = false;
   function look() {
@@ -109,6 +126,8 @@
     body.dataset.scene = bar;
     body.dataset.tone = bar > 3 ? 'day' : 'night';
     body.classList.toggle('over', current === 5);
+    body.classList.toggle('ending', $('.end').getBoundingClientRect().top < window.innerHeight * 0.75);
+    oneSignin();
     body.classList.toggle('scrolled', $('.top').getBoundingClientRect().bottom < 8);
     if (sunrise) setClock(Math.round(960 + up * (now[4] - 960)));
     else if (current === 3) paint();
@@ -133,7 +152,7 @@
     $$('.view').forEach(function (v) { on(v, v.dataset.view === name); });
     hold();
   }
-  // Next stays out of the way while a reply on the phone is waiting for a press.
+  // Next steps back while a reply on the phone is waiting for a press.
   function hold() {
     $('#inbox').classList.toggle('hold', view !== 'inbox' && S[view] !== 'auto' && S[view] !== 'sent');
     $('#ask').classList.toggle('hold', S.submit === 'ready' || S.submit === 'asked');
@@ -163,9 +182,8 @@
   function settleA() {
     did('a', S.auto ? 'auto' : 'draft');
     outcome('a', S.a); marks();
-    bring($('[data-out="' + S.a + '"]', mail('a')), true);
     say(S.a === 'auto' ? 'Answered at ' + stamp.a + '. You were asleep.' : 'A draft is waiting for you to send.');
-    ready(1);
+    ready(1, S.a === 'auto' ? mail('a') : $('.reply', mail('a')));
   }
   function open(key) {
     var first = !S[key];
@@ -196,10 +214,9 @@
       pass(1, 1);
       did(key, 'sent'); marks();
       outcome(key, 'sent');
-      bring($('[data-out="sent"]', mail(key)), true);
       if (!held || held === body || !held.isConnected || getComputedStyle(held).visibility === 'hidden' || mail(key).contains(held)) focus($('[data-out="sent"]', mail(key)));
       say($('[data-out="sent"]', mail(key)).textContent);
-      ready(1);
+      ready(1, mail(key));
     }
     if (key === 'b') {
       S.b = 'writing';
@@ -212,7 +229,7 @@
   $$('[data-open]').forEach(function (r) { r.addEventListener('click', function () { open(r.dataset.open); }); });
   $$('[data-send]').forEach(function (r) { r.addEventListener('click', function () { send(r.dataset.send); }); });
   $$('[data-back]').forEach(function (r) {
-    r.addEventListener('click', function () { var was = view; show('inbox'); focus($('[data-open="' + was + '"]')); });
+    r.addEventListener('click', function () { var was = view; show('inbox'); focus($('[data-open="' + was + '"]')); bring($('#phone1'), $('#phone1')); });
   });
   $('#auto').addEventListener('click', function () {
     autoSwitch(!S.auto);
@@ -267,9 +284,8 @@
     deal2.classList.add('open');
     var had = document.activeElement === $('#forward');
     $('.land').classList.add('finished');
-    // Phone screens are short: make sure the paper being read is actually in view.
-    var top = paper.getBoundingClientRect().top;
-    if (top < 60 || top > 76 && window.innerWidth < 1000) window.scrollBy({ top: top - 72, behavior: still.matches ? 'auto' : 'smooth' });
+    // Phone screens are short: the words have to be seen leaving the paper and landing on the line.
+    bring(deal2, $('.p-head'));
     var steps = [];
     STOPS.forEach(function (w, i) {
       steps.push([i ? 130 : 160, function () { $('mark[data-w="' + w + '"]').classList.add('lit'); }]);
@@ -285,7 +301,7 @@
       deal2.classList.add('read');
       pass(2, 1);
       did('offer', 'open');
-      ready(2);
+      ready(2, deal2);
       if (had) focus($('[data-go="2"]'));
       say('Deal opened for 45 Maple. Accepted March 2. Deposit March 3. Financing condition March 9. Closing April 30.');
     }]);
@@ -356,12 +372,12 @@
     cal.setAttribute('aria-disabled', d >= 9 || clear);
     $('#tearhint').textContent = clear ? 'Caught in time.' : d >= 8 ? 'Your phone just buzzed.' : 'Tap to tear one off';
   }
-  // Scroll just enough to show el. Measured from layout, since el may still be dropping in.
-  function bring(el, clear) {
-    var top = -window.scrollY, low = window.innerHeight - 20 - (clear && window.innerWidth < 700 ? 74 : 0);
-    for (var n = el; n; n = n.offsetParent) top += n.offsetTop;
-    var under = top + el.offsetHeight - low;
-    if (under > 0) window.scrollBy({ top: Math.min(under, Math.max(0, top - 70)), behavior: still.matches ? 'auto' : 'smooth' });
+  // Scroll just enough to show el, but not past the top of keep. Measured from layout, since el
+  // may still be dropping in.
+  function bring(el, keep) {
+    function top(n) { for (var y = -window.scrollY; n; n = n.offsetParent) y += n.offsetTop; return y; }
+    var under = top(el) + el.offsetHeight - window.innerHeight + 20;
+    if (under > 0) window.scrollBy({ top: Math.min(under, Math.max(0, top(keep || el) - pinned() - 12)), behavior: still.matches ? 'auto' : 'smooth' });
   }
   function warn() {
     var text = card('buzz');
@@ -418,7 +434,7 @@
       S.firm = S.day;
       did('chase', 'done', 'Mar ' + S.day);
       days(); due(); brief();
-      ready(3);
+      ready(3, $('#deal3'));
       say('Marcus Bell sent the financing waiver. 45 Maple is firm.');
     }
     play('chase', [
@@ -453,9 +469,9 @@
     play(key, [[380, function () {
       turn.classList.add('said');
       did(key, key === 'submit' ? 'ready' : 'done');
-      ready(4);
       if (key === 'submit') { bring($('#okbox')); focus($('#oksubmit')); }
-      else { focus(left || $('[data-go="4"]')); bring(turn); }
+      else focus(left || $('[data-go="4"]'));
+      ready(4, turn);
     }]]);
   }
   $$('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { ask(b.dataset.ask); }); });
@@ -467,6 +483,7 @@
     $('#okbox').style.display = 'none';
     $('#submitted').style.display = '';
     focus($('#submitted'));
+    ready(4, $('[data-turn="submit"]'));
   });
 
   /* ---------- 5. the dashboard: only what this visitor did ---------- */
