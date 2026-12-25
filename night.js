@@ -126,12 +126,22 @@
     body.dataset.scene = bar;
     body.dataset.tone = bar > 3 ? 'day' : 'night';
     body.classList.toggle('over', current === 5);
+    walk(current);
     body.classList.toggle('ending', $('.end').getBoundingClientRect().top < window.innerHeight * 0.75);
     oneSignin();
     body.classList.toggle('scrolled', $('.top').getBoundingClientRect().bottom < 8);
     if (sunrise) setClock(Math.round(960 + up * (now[4] - 960)));
     else if (current === 3) paint();
     else setClock(now[current]);
+  }
+  // One mark for each scene. It stays on the last one through the ending.
+  var way = $('#way'), at = 0;
+  function walk(n) {
+    if (n === at) return;
+    at = n;
+    way.setAttribute('aria-label', 'Scene ' + n + ' of ' + scenes.length);
+    way.style.setProperty('--p', (n - 1) / (scenes.length - 1));
+    $$('i', way).forEach(function (m, i) { m.className = i + 1 < n ? 'been' : i + 1 === n ? 'here' : ''; });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(look); } }
   window.addEventListener('scroll', queue, { passive: true });
