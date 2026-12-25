@@ -288,6 +288,22 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .chip.doc { background: #FFFDF6; box-shadow: 0 0 0 1.5px #B9B095; font-family: var(--body); padding: 8px 12px; border-radius: 2px; }
 .low { margin-top: 20px; }
 
+/* the week's content: the same paper as the offer, down on the desk from Sunday on */
+.week { position: relative; margin-top: 20px; padding: 15px 18px 14px; background: #FFFDF6 linear-gradient(100deg, #fff0 60%, #8a7a4a12); color: #221F33; border-radius: 2px; box-shadow: 0 1px 0 #D8D2BF, 0 2px 0 #FFFDF6, 0 3px 0 #D8D2BF, 0 18px 30px -14px #0009; display: grid; gap: 9px; }
+.week .clip { right: 14px; top: -14px; width: 20px; height: 51px; }
+.week .p-title { font-size: 20px; padding: 0 26px 8px 0; border-width: 1.5px; }
+.week-head p + p { font-size: 14px; line-height: 1.4; margin-top: 7px; }
+.script { font: 400 19px/25px 'Pen', cursive; color: #23307A; -webkit-text-stroke: .3px; }
+.script span { display: block; width: fit-content; }
+.promise { font-size: 13px; line-height: 1.4; color: #5E5848; }
+.js .week { display: none; } .js .week.on { display: grid; }
+.js .s3 > .week.on { animation: onto .42s cubic-bezier(.2, .9, .3, 1); }
+@keyframes onto { from { transform: translate(-70px, 110px) rotate(-9deg); opacity: 0; } }
+.js .week.on .script span { animation: pen .55s linear both .35s; } .js .week.on .script span:nth-child(2) { animation-delay: .95s; animation-duration: .4s; } .js .week.on .script span:nth-child(3) { animation-delay: 1.4s; animation-duration: .4s; } .js .week.on .script span:nth-child(4) { animation-delay: 1.85s; }
+@keyframes pen { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+.awake .week { padding: 11px 16px 10px; gap: 5px; } .awake .week .p-title { font-size: 17px; padding-bottom: 6px; } .awake .week-head p + p { display: none; } .awake .script { font-size: 16.5px; line-height: 21px; } .awake .promise { font-size: 12.5px; }
+@media (max-width: 999px) { .awake .script span:nth-child(n+3) { display: none; } }
+
 #phone3 .status time { visibility: hidden; }
 #phone3.busy .status time, html:not(.js) #phone3 .status time { visibility: visible; }
 .busy .lock { display: none; }
@@ -621,9 +637,10 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .line .ok i { background-size: 27px; }
 
   /* 3. a big pad to tear; the phone only turns up when it has something to say */
-  .s3 { grid-template: "say thing" auto "deal thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) 620px; column-gap: 40px; }
+  .s3 { grid-template: "say thing" auto "deal thing" auto "week thing" auto "next thing" 1fr ". skip" auto / minmax(0, 1fr) 620px; column-gap: 40px; }
   .s3 .say { margin-bottom: 36px; }
   .s3 #deal3 { grid-area: deal; margin-bottom: 26px; }
+  .s3 .week { grid-area: week; margin: 0 0 26px; }
   .s3 .tear, .s3 .low { grid-area: thing; align-self: center; margin: 0; }
   .s3 .tear { justify-self: center; flex-direction: column; gap: 34px; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
   .s3.awake .tear { transform: translateX(-190px) scale(.7); }
@@ -633,6 +650,13 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .tear-hint { font-size: 24px; max-width: none; }
   .stack { min-height: 420px; }
   .phone .lock { padding: 40px 0 44px; }
+
+  @media (min-width: 1240px) {
+    .week { grid-template: "title title" auto "sub script" auto "promise script" 1fr / minmax(0, 1fr) auto; gap: 6px 34px; padding: 20px 28px 18px 26px; }
+    .week-head { display: contents; } .week .p-title { grid-area: title; font-size: 27px; padding-bottom: 12px; margin-bottom: 6px; } .week-head p + p { grid-area: sub; font-size: 16px; margin: 0; }
+    .script { grid-area: script; font-size: 21px; line-height: 28px; } .promise { grid-area: promise; font-size: 14px; }
+    .awake .week { width: 84%; padding: 13px 20px 12px; gap: 3px 24px; } .awake .week .p-title { font-size: 19px; padding-bottom: 8px; margin-bottom: 3px; } .awake .week-head p + p { display: block; font-size: 13.5px; } .awake .script { font-size: 16.5px; line-height: 21px; }
+  }
 
   /* 4. what to text, next to where it lands */
   .s4 { grid-template: "say thing" auto "asks thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) 410px; }

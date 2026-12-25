@@ -387,21 +387,38 @@
   }
   // Scroll just enough to show el, but not past the top of keep. Measured from layout, since el
   // may still be dropping in.
-  function bring(el, keep) {
+  function bring(el, keep, most) {
     function top(n) { for (var y = -window.scrollY; n; n = n.offsetParent) y += n.offsetTop; return y; }
     var under = top(el) + el.offsetHeight - window.innerHeight + 20;
-    if (under > 0) window.scrollBy({ top: Math.min(under, Math.max(0, top(keep || el) - pinned() - 12)), behavior: still.matches ? 'auto' : 'smooth' });
+    if (under > 0) window.scrollBy({ top: Math.min(under, Math.max(0, top(keep || el) - pinned() - 12), most || 1e4), behavior: still.matches ? 'auto' : 'smooth' });
   }
   function warn() {
     var text = card('buzz');
     $('p:nth-child(2)', text).textContent = '45 Maple: financing condition due ' + (S.day === 8 ? 'tomorrow' : 'today') + '. Nothing on file yet.';
-    $('#days').classList.add('awake');
+    settle();
     on(text);
     buzz($('#phone3'));
-    if (!S.chase) did('chase', 'buzz', 'Mar ' + S.day);
+    if (!S.chase) did('chase', 'buzz', shortDay(S.day));
     bring(text);
   }
+  // Every Sunday the week's content turns up. Tearing waits a moment, so nobody taps straight past it.
+  var week = $('#week'), waitUntil = 0;
+  function sunday() {
+    waitUntil = performance.now() + 1000;
+    on(week);
+    bring(week, cal, cal.offsetHeight / 3); // the calendar has to stay under the finger
+  }
+  // On Monday the phone needs the room: the sheet gets smaller where it lies.
+  function settle() {
+    var from = week.getBoundingClientRect(), days = $('#days');
+    if (days.classList.contains('awake')) return;
+    days.classList.add('awake');
+    var to = week.getBoundingClientRect();
+    if (still.matches || !to.width) return;
+    week.animate([{ transformOrigin: '0 0', transform: 'scale(' + from.width / to.width + ',' + from.height / to.height + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+  }
   function tear() {
+    if (performance.now() < waitUntil) return;
     if (S.chase === 'done' || S.day >= 9) { if (S.chase === 'buzz') { buzz($('#phone3')); bring(card('buzz')); } return; }
     if (!still.matches) {
       var gone = page.cloneNode(true);
@@ -420,14 +437,15 @@
     }
     S.day++;
     days();
-    say(dayName(S.day) + ' March ' + S.day + '. ' + $('#note3').textContent);
+    if (S.day === 7) sunday();
+    say(dayName(S.day) + ' March ' + S.day + '. ' + (S.day === 7 ? "This week's content is ready: 2 reel scripts and a blog post. " : '') + $('#note3').textContent);
     if (S.day >= 8 && (!S.chase || S.chase === 'buzz')) warn();
     due();
   }
   cal.addEventListener('click', tear);
   $('#chase').addEventListener('click', function () {
     if (S.chase !== 'buzz') return;
-    did('chase', 'draft', 'Mar ' + S.day);
+    did('chase', 'draft', shortDay(S.day));
     $('.draft p:nth-child(3)').textContent = "Hi Marcus, our file for 45 Maple doesn't show the financing waiver yet, and it's due " + (S.day === 8 ? 'tomorrow' : 'today') + '. Could you send it over when you have a moment?';
     $('#phone3').classList.add('busy');
     on(card('buzz'), false);
@@ -445,7 +463,7 @@
     function filled() {
       if (S.chase === 'done') return;
       S.firm = S.day;
-      did('chase', 'done', 'Mar ' + S.day);
+      did('chase', 'done', shortDay(S.day));
       days(); due(); brief();
       ready(3, $('#deal3'));
       say('Marcus Bell sent the financing waiver. 45 Maple is firm.');
@@ -505,6 +523,7 @@
   var ASLEEP_ROWS = [
     { time: '11:50 PM', text: 'Answered Helen Park about selling in the spring.' },
     { time: '12:21 AM', text: 'Opened 45 Maple from the signed offer in your inbox. Closing Apr 30.' },
+    { time: 'Sun Mar 7', text: "Wrote 2 reel scripts and a blog post for the week. They're in your email." },
     { time: '6:30 AM', text: 'Followed up with Omar Haddad, day 7, no answer yet.' }
   ];
   var extra = {}; // the dashboard's own requests that are finished
@@ -532,16 +551,17 @@
       submit: { sent: 'Submitted 45 Maple to your deals team.' }
     }[key][S[key]];
   }
-  // Late evening, then the small hours, then the day the waiver came in, then the morning.
+  // Late evening, then the small hours, then the days in between, then the morning.
   function clock(time) {
     var t = /(\d+):(\d+) (.)/.exec(time);
-    return t ? t[1] % 12 * 60 + +t[2] + (t[3] === 'A' ? 720 : 0) : 780;
+    return t ? t[1] % 12 * 60 + +t[2] + (t[3] === 'A' ? 720 : 0) : 780 + +/\d+/.exec(time)[0];
   }
   function slept(n) {
     var rows = order.filter(function (k) { return !after[k] && row(k); }).map(function (k) { return { time: stamp[k], text: row(k) }; });
     if (n.a === 'auto' && S.a !== 'auto') rows.push(ASLEEP_ROWS[0]);
     if (S.offer !== 'open') rows.push(ASLEEP_ROWS[1]); // it opens itself, whether or not anyone watched
-    if (n.skipped) rows.push(ASLEEP_ROWS[2]);
+    rows.push(ASLEEP_ROWS[2]);
+    if (n.skipped) rows.push(ASLEEP_ROWS[3]);
     return rows.sort(function (x, y) { return clock(x.time) - clock(y.time); });
   }
 
