@@ -454,6 +454,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
 .act { display: grid; justify-items: center; gap: 8px; margin-top: 16px; }
 .act .btn { width: 100%; }
 .act .signin { padding: 0 14px; font-size: 17px; }
+.by { width: 100%; padding: 6px 0 10px; font-size: 16px; line-height: 1.45; color: var(--ink); }
 .eg { font-size: 13px; }
 
 /* ---- coming soon: loose papers on the same desk as the offer and the calendar ---- */
