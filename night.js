@@ -34,6 +34,7 @@
 
   function say(text) { $('#live').textContent = ''; setTimeout(function () { $('#live').textContent = text; }, 30); }
   function on(el, yes) { el.classList.toggle('on', yes !== false); }
+  function pinned() { return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bar'), 10); }
   function focus(el) { if (el) el.focus({ preventScroll: true }); }
   function ready(n) { $('[data-go="' + n + '"]').classList.add('ready'); }
 
@@ -656,10 +657,10 @@
       $('#' + t.getAttribute('aria-controls')).hidden = !yes;
       if (yes && from === 'keys') t.focus();
     });
-    if (from !== 'link') return;
-    focus($('#' + name));
-    var top = $('#dash').getBoundingClientRect().top;
-    if (top < 60) window.scrollBy({ top: top - 80, behavior: still.matches ? 'auto' : 'smooth' });
+    if (from === 'link') focus($('#' + name));
+    // The tabs stay pinned while a panel scrolls, so a new panel always opens at its top.
+    var top = $('#dash').getBoundingClientRect().top - pinned();
+    if (top < 0) window.scrollBy({ top: top, behavior: 'instant' });
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { tab(t.id.slice(4)); });

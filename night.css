@@ -1,4 +1,5 @@
 .js .nojs, html:not(.js) .js-only { display: none !important; }
+:root { --bar: 56px; } /* what stays pinned to the top of the screen */
 body { overflow-x: clip; }
 h1, h2 { font-family: var(--display); font-weight: 750; letter-spacing: -0.04em; line-height: .96; text-wrap: balance; }
 h1 { font-size: clamp(44px, 12.4vw, 104px); }
@@ -34,7 +35,7 @@ body { background: #17142B; }
 
 /* ---- scenes ---- */
 .scene { position: relative; padding: 28px var(--gutter) 88px; }
-.scene[id] { scroll-margin-top: 56px; }
+.scene[id] { scroll-margin-top: var(--bar); }
 .go { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; font-weight: 600; font-size: 16px; text-decoration: none; border-radius: 14px; color: var(--violet-night); }
 .go .go-skip { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .go .go-next { display: none; }
@@ -316,13 +317,14 @@ html:not(.js) [data-due="open"] { display: none; }
 .s5 { padding-top: 60px; padding-bottom: 72px; }
 .s5 h2:focus, .panel:focus, .sheet h3:focus { outline: none; }
 .skipped { margin-top: 18px; font-size: 18px; max-width: 34em; }
-.dash { position: relative; margin-top: 26px; border: 1px solid #D5CDEC; border-radius: 24px; overflow: hidden; background: #fff; min-height: 640px; display: flex; flex-direction: column; }
-.tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--hair); }
+.dash { position: relative; margin-top: 26px; border: 1px solid #D5CDEC; border-radius: 24px; overflow: clip; background: #fff; min-height: 640px; display: flex; flex-direction: column; }
+.tabs { position: sticky; top: var(--bar); z-index: 2; background: #fff; display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--hair); }
 .tabs button { flex: 1; min-height: 54px; font-weight: 600; font-size: 16px; color: var(--soft); border-bottom: 3px solid #0000; }
 .tabs button:hover { color: var(--ink); }
 .tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { color: var(--violet-down); border-color: var(--violet); }
 .tabs button:focus-visible { outline-offset: -5px; }
 .panel { padding: 22px 18px 10px; flex: 1; }
+.panel a, .panel button { scroll-margin: 130px 0 20px; }
 html:not(.js) .panel { padding-bottom: 24px; }
 .panel h3 { font: 700 20px/1.2 var(--display); letter-spacing: -0.01em; }
 .panel h4 { font-size: 17px; line-height: 1.3; font-weight: 650; }
@@ -575,12 +577,12 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .cal { width: 190px; height: 204px; } .cal-mon { font-size: 18px; line-height: 40px; } .cal-mon::before, .cal-mon::after { top: 15px; } .cal-num { font-size: 100px; line-height: 118px; } .cal-day { font-size: 17px; }
 }
 @media (min-width: 1000px) {
+  :root { --bar: 72px; }
   .top { position: sticky; top: 0; z-index: 19; transition: background-color .5s, color .5s; }
   .clockbar { height: 72px; margin-top: -72px; pointer-events: none; background: none !important; justify-content: center; gap: 28px; }
   .clockbar > * { pointer-events: auto; margin-left: 0; }
   .clockbar .signin { display: none; } /* the header stays on screen here, and has its own */
   .clock { font-size: 27px; }
-  .scene[id] { scroll-margin-top: 72px; }
   [data-scene="2"] > .top { background: #1C1737; }
   [data-scene="3"] > .top { background: #262050; }
   [data-tone="day"] > .top { background: #EFE9FA; color: var(--ink); }
