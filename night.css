@@ -32,6 +32,8 @@ body { background: #17142B; }
 .clock { min-width: 8.8ch; white-space: nowrap; font: 600 22px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .signin.off { visibility: hidden; }
 html:not(.js) .top { position: static; }
+.top nav a { white-space: nowrap; }
+@media (max-width: 999px) { html:not(.js) .top { height: auto; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; } html:not(.js) .brand-block { display: contents; } html:not(.js) .top .strap { order: 1; width: 100%; } }
 .top .btn { transition: background-color .3s, box-shadow .3s; }
 body:not(.ending) .top .btn { background: none; box-shadow: inset 0 0 0 1.5px #7A6FB0; color: inherit; }
 .clockbar .signin { margin-left: auto; font-size: 14px; }
@@ -450,7 +452,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
 .end { margin-top: 64px; }
 .what { font: 700 30px/1.15 var(--display); letter-spacing: -0.03em; max-width: 20em; text-wrap: balance; }
 .does { margin-top: 24px; }
-.does li { padding: 14px 0; border-top: 1px solid var(--hair); font-size: 18px; line-height: 1.4; }
+.does li { padding: 14px 0; border-top: 1px solid var(--hair); font-size: 18px; line-height: 1.4; text-wrap: pretty; }
 .act { display: grid; justify-items: center; gap: 8px; margin-top: 16px; }
 .act .btn { width: 100%; }
 .act .signin { padding: 0 14px; font-size: 17px; }
@@ -598,7 +600,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
   h1 { font-size: clamp(72px, calc(11.8vw - 42px), 132px); }
   .s1 .say { padding-top: 6vh; margin-bottom: 44px; }
   .street { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 250px; --walls: #241E45; --dim: #1A1632; --up: #1A1632; }
-  .s1 .screen { height: min(690px, calc(100vh - 200px)); min-height: 600px; }
+  .js .s1 .screen { height: min(690px, calc(100vh - 200px)); min-height: 600px; }
   .s1 .row .prev { font-size: 17px; }
   .s1 .msg { font-size: 19px; }
   .s1 .views { flex: 1; }

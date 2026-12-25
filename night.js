@@ -100,10 +100,10 @@
   function oneSignin() {
     var bar = pinned(), used = false;
     signins.forEach(function (a, i) {
-      var r = a.getBoundingClientRect();
-      var seen = r.width && r.top + 12 < window.innerHeight && r.bottom - 12 > (i < 2 ? bar : 0); // the words, not the space around them
-      a.classList.toggle('off', !!used && !!seen);
-      used = used || seen;
+      var r = a.getBoundingClientRect(), top = r.top + 12, low = r.bottom - 12, from = i < 2 ? bar : 0; // the words, not the space around them
+      var whole = r.width && top >= from && low <= window.innerHeight, part = r.width && low > from && top < window.innerHeight;
+      a.classList.toggle('off', !!part && !!(used || !whole)); // one that is off the screen can still be reached by keyboard
+      used = used || whole;
     });
   }
 
