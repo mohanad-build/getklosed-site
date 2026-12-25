@@ -284,25 +284,51 @@
     requestAnimationFrame(frame);
     setTimeout(end, 900);
   }
-  function forward() {
-    if (S.offer) { finish('offer'); return; }
+  // Folded, the paper shows its top third. The rest of its height is given back to the page.
+  var offer = $('#offer'), spot = $('#spot'), attach = $('#attach');
+  function fold() { offer.style.setProperty('--rest', Math.round(paper.offsetHeight * 2 / 3) + 'px'); }
+  // Two folds open one after the other: copies of the paper's thirds, swapped for the real one at the end.
+  function unfold() {
+    if (still.matches) return;
+    var third = paper.offsetHeight / 3, back = 0;
+    function part(i) {
+      var f = document.createElement('div'), copy = paper.cloneNode(true);
+      f.className = 'fold'; f.style.height = third + 'px';
+      copy.removeAttribute('id'); $$('[id]', copy).forEach(function (n) { n.removeAttribute('id'); });
+      copy.style.marginTop = -third * i + 'px';
+      copy.style.clipPath = 'inset(' + (i ? third * i + 'px' : '-30px') + ' 0 ' + third * (2 - i) + 'px)';
+      f.appendChild(copy);
+      if (i) { f.style.top = third + 'px'; f.appendChild(document.createElement('i')); }
+      return f;
+    }
+    var top = part(0), mid = part(1), low = part(2), all = document.createElement('div');
+    all.className = 'folds'; all.setAttribute('aria-hidden', 'true');
+    mid.appendChild(low); top.appendChild(mid); all.appendChild(top); spot.appendChild(all);
+    paper.style.opacity = 0;
+    mid.animate([{ transform: 'rotateX(-176deg)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out', fill: 'both' });
+    low.animate([{ transform: 'rotateX(176deg)' }, { transform: 'none' }], { duration: 340, delay: 210, easing: 'ease-in-out', fill: 'both' });
+    setTimeout(function () { paper.style.opacity = ''; all.remove(); }, 570);
+    back = parseFloat(getComputedStyle(offer).getPropertyValue('--rest'));
+    if (window.innerWidth < 1000) $$('.land, .go', offer).forEach(function (el) {
+      el.animate([{ transform: 'translateY(' + -back + 'px)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+    });
+  }
+  function openOffer() {
+    if (S.offer) return;
     S.offer = 'reading';
-    paper.style.transform = '';
-    paper.classList.remove('held');
-    paper.classList.add('flat');
-    deal2.classList.remove('over');
-    deal2.classList.add('open');
-    var had = document.activeElement === $('#forward');
-    $('.land').classList.add('finished');
+    offer.classList.add('opened');
+    paper.removeAttribute('aria-hidden');
+    focus(paper);
+    unfold();
     // Phone screens are short: the words have to be seen leaving the paper and landing on the line.
     bring(deal2, $('.p-head'));
     var steps = [];
     STOPS.forEach(function (w, i) {
-      steps.push([i ? 130 : 160, function () { $('mark[data-w="' + w + '"]').classList.add('lit'); }]);
+      steps.push([i ? 130 : 640, function () { $('mark[data-w="' + w + '"]', paper).classList.add('lit'); }]);
     });
     STOPS.forEach(function (w, i) {
       steps.push([i ? 170 : 230, function (quick) {
-        var from = $('mark[data-w="' + w + '"]');
+        var from = $('mark[data-w="' + w + '"]', paper);
         if (quick) landed(w); else fly(from, $('.mono', stop(line2, w)), '', from.textContent, function () { landed(w); });
       }]);
     });
@@ -312,45 +338,22 @@
       pass(2, 1);
       did('offer', 'open');
       ready(2, deal2);
-      if (had) focus($('[data-go="2"]'));
-      say('Deal opened for 45 Maple. Accepted March 2. Deposit March 3. Financing condition March 9. Closing April 30.');
+      say('Deal opened for 45 Maple. Accepted March 2. Deposit March 3. Financing condition March 9. Closing April 30. ' + $('#itself p').textContent);
     }]);
     play('offer', steps);
   }
-  $('#forward').addEventListener('click', forward);
-
-  (function drag() {
-    var from = null, dx = 0, dy = 0;
-    function over() {
-      var p = paper.getBoundingClientRect(), d = deal2.getBoundingClientRect();
-      return Math.hypot(dx, dy) > 100 || p.bottom - 60 > d.top + 40 && dy > 60;
-    }
-    paper.addEventListener('pointerdown', function (e) {
-      if (S.offer || e.button) return;
-      from = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      dx = dy = 0;
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (!from || e.pointerId !== from.id) return;
-      dx = e.clientX - from.x; dy = e.clientY - from.y;
-      if (Math.hypot(dx, dy) < 6) return;
-      paper.classList.add('held');
-      paper.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (dx / 40 - 1.6) + 'deg)';
-      deal2.classList.toggle('over', over());
-    });
-    function drop(e) {
-      if (!from || e.pointerId !== from.id) return;
-      var go = e.type === 'pointerup' && over();
-      from = null;
-      paper.classList.remove('held');
-      paper.style.transform = '';
-      deal2.classList.remove('over');
-      if (go) forward();
-    }
-    window.addEventListener('pointerup', drop);
-    window.addEventListener('pointercancel', drop);
-    paper.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  })();
+  attach.addEventListener('click', openOffer);
+  paper.setAttribute('aria-hidden', 'true');
+  fold();
+  window.addEventListener('resize', fold);
+  if (document.fonts) document.fonts.ready.then(fold);
+  // The email drops in when the scene comes into view.
+  if (window.IntersectionObserver) {
+    var post = new IntersectionObserver(function (seen) {
+      if (seen.some(function (e) { return e.isIntersecting; })) { offer.classList.add('arrived'); post.disconnect(); }
+    }, { rootMargin: '0px 0px -22% 0px' });
+    post.observe(offer.querySelector('.desk'));
+  } else offer.classList.add('arrived');
 
   /* ---------- 3. the catch ---------- */
   var line3 = $('#line3'), cal = $('#cal'), page = $('#page');
@@ -498,10 +501,10 @@
 
   /* ---------- 5. the dashboard: only what this visitor did ---------- */
   // The night as it goes when nobody is awake to press anything.
-  var ASLEEP = { a: 'auto', b: 'asked', c: 'asked', offer: 'open' };
+  var ASLEEP = { a: 'auto', b: 'asked', c: 'asked' };
   var ASLEEP_ROWS = [
     { time: '11:50 PM', text: 'Answered Helen Park about selling in the spring.' },
-    { time: '12:21 AM', text: 'Opened 45 Maple from the signed offer. Closing Apr 30.' },
+    { time: '12:21 AM', text: 'Opened 45 Maple from the signed offer in your inbox. Closing Apr 30.' },
     { time: '6:30 AM', text: 'Followed up with Omar Haddad, day 7, no answer yet.' }
   ];
   var extra = {}; // the dashboard's own requests that are finished
@@ -511,11 +514,8 @@
     // An email nobody opened was still handled: that is the point of the thing.
     ['a', 'b', 'c'].forEach(function (k) { if (!n[k] || n[k] === 'open') n[k] = ASLEEP[k]; });
     n.skipped = !played;
-    if (n.skipped) n.offer = ASLEEP.offer;
     return n;
   }
-  // The offer opens the deal. Someone who skipped it but chased or submitted 45 Maple has met it too.
-  function hasDeal(n) { return !!(n.offer || n.chase || n.due || n.submit); }
   function warned(n) { return !!n.chase && n.chase !== 'done'; }
   function missing(n) { return n.chase !== 'done'; }
   function when(n) { return n.day === 8 ? 'tomorrow' : 'today'; }
@@ -525,7 +525,7 @@
       a: { auto: 'Answered Helen Park about selling in the spring.', sent: 'You sent Helen Park a reply about selling in the spring.' },
       b: { sent: 'Told Devon Reid that 20 Pine takes offers Tuesday.' },
       c: { sent: 'You replied to Sarah Okafor, who wants to offer on 12 Oak.' },
-      offer: { open: 'Opened 45 Maple from the offer you forwarded. Closing Apr 30.' },
+      offer: { open: 'Opened 45 Maple from the signed offer in your inbox. Closing Apr 30.' },
       chase: { done: "Chased the financing waiver. It's in, and 45 Maple is firm." },
       due: { done: "Checked what's due this week." },
       note: { done: 'Saved your note: Sarah prefers mornings.' },
@@ -540,7 +540,8 @@
   function slept(n) {
     var rows = order.filter(function (k) { return !after[k] && row(k); }).map(function (k) { return { time: stamp[k], text: row(k) }; });
     if (n.a === 'auto' && S.a !== 'auto') rows.push(ASLEEP_ROWS[0]);
-    if (n.skipped) rows = rows.concat(ASLEEP_ROWS.slice(1));
+    if (S.offer !== 'open') rows.push(ASLEEP_ROWS[1]); // it opens itself, whether or not anyone watched
+    if (n.skipped) rows.push(ASLEEP_ROWS[2]);
     return rows.sort(function (x, y) { return clock(x.time) - clock(y.time); });
   }
 
@@ -595,15 +596,12 @@
 
   var NUMBERS = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
   function today(n) {
-    var cards = needs(n), rows = slept(n), leads = people(n), deal = hasDeal(n);
+    var cards = needs(n), rows = slept(n), leads = people(n), d = detail(n);
     var head = NUMBERS[cards.length] + (cards.length > 1 ? ' things need' : cards.length ? ' thing needs' : ' needs') + ' you today.';
     var html = '<p class="stamp">Updated ' + format(now[5]) + '</p><p class="headline" id="lead">' + head + '</p><div class="cols"><div>';
     if (cards.length) html += '<h3>Needs you</h3><ul class="need-cards" id="needs">' + cards.map(needCard).join('') + '</ul>';
-    html += '<div class="head"><h3>Deals</h3>' + (deal ? '<button type="button" class="more js-only" data-tab="deals">Open deal</button>' : '') + '</div>';
-    if (deal) {
-      var d = detail(n);
-      html += '<div class="home-deal"><h4>45 Maple Ave</h4><p class="cap">Seller \u00b7 closes Apr 30</p>' + stops(n) + '<p class="state ' + d[0] + '">' + d[1] + '</p></div>';
-    } else html += '<p class="none">No open deals right now.</p>';
+    html += '<div class="head"><h3>Deals</h3>' + '<button type="button" class="more js-only" data-tab="deals">Open deal</button></div>';
+    html += '<div class="home-deal"><h4>45 Maple Ave</h4><p class="cap">Seller \u00b7 closes Apr 30</p>' + stops(n) + '<p class="state ' + d[0] + '">' + d[1] + '</p></div>';
     var list = rows.length ? '<div class="wash"><h3>While you slept</h3><ol id="brief">' + rows.map(function (r) {
       return '<li><time>' + r.time + '</time><p>' + r.text + '</p></li>';
     }).join('') + '</ol></div>' : '';
@@ -619,9 +617,6 @@
 
   function check(state, name, note) { return '<li class="' + state + '"><i></i><b>' + name + '</b><span>' + note + '</span></li>'; }
   function deals(n) {
-    if (!hasDeal(n)) {
-      return '<div class="empty"><h3>No open deals right now.</h3><p>Forward a signed offer and the deal opens itself.</p><a class="btn" href="#offer">Forward the offer</a></div>';
-    }
     var open = missing(n), d = detail(n), tag = d[0] === 'need' ? 'Due ' + when(n) : 'On track';
     var html = '<div class="cols"><div><div class="wash hero"><p class="tag ' + d[0] + '">' + tag + '</p><h3>45 Maple Ave</h3><p class="cap">Seller sale \u00b7 closes Apr 30</p>' +
       stops(n, true) + '<p class="state ' + d[0] + '">' + d[1] + '</p>' +
@@ -643,7 +638,7 @@
 
   /* what the ask bar can do tonight: the first two that fit are offered */
   var TASKS = {
-    submit: { say: 'Submit 45 Maple to your deals team', step: 'Drafting the submission for 45 Maple Ave', fits: function (n) { return hasDeal(n) && n.submit !== 'sent'; } },
+    submit: { say: 'Submit 45 Maple to your deals team', step: 'Drafting the submission for 45 Maple Ave', fits: function (n) { return n.submit !== 'sent'; } },
     note: { say: 'Note for Sarah: prefers mornings', step: 'Adding a note for Sarah Okafor', fits: function (n) { return n.note !== 'done'; }, reply: 'Noted for Sarah Okafor: "Prefers mornings."' },
     visit: { say: 'Email Helen to set up a visit', step: 'Drafting the email to Helen Park', to: 'Helen Park', subject: 'A time to see your place', text: "Hi Helen, I'd like to come by and see your place before the spring. What day works for you?", fits: function (n) { return n.a === 'auto' || n.a === 'sent'; } },
     thanks: { say: 'Thank Marcus for the waiver', step: 'Drafting the email to Marcus Bell', to: 'Marcus Bell', subject: 'Financing waiver, 45 Maple Ave', text: 'Hi Marcus, the financing waiver is in our file. Thank you for getting it over so quickly.', fits: function (n) { return n.chase === 'done'; } },

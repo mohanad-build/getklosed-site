@@ -168,11 +168,29 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 /* ---- the offer ---- */
 .s2 .say, .s3 .say { margin-bottom: 24px; }
 .paper-spot { position: relative; max-width: 470px; margin: 0 auto; }
-.paper { position: relative; background: #FFFDF6; color: #221F33; padding: 26px 22px 18px; border-radius: 2px; box-shadow: 0 1px 0 #D8D2BF, 0 2px 0 #FFFDF6, 0 3px 0 #D8D2BF, 0 18px 30px -14px #0009; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.paper { position: relative; background: #FFFDF6; color: #221F33; padding: 20px 22px 18px; border-radius: 2px; box-shadow: 0 1px 0 #D8D2BF, 0 2px 0 #FFFDF6, 0 3px 0 #D8D2BF, 0 18px 30px -14px #0009; }
 .paper::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0000 33%, #6b5f3a14 33.2%, #fff0 34.6%, #0000 66%, #6b5f3a14 66.2%, #fff0 67.6%), linear-gradient(100deg, #fff0 60%, #8a7a4a12); }
-.js .paper { cursor: grab; transform: rotate(-1.6deg); transition: transform .24s cubic-bezier(.2, .8, .3, 1); }
-.js .paper.held { cursor: grabbing; transition: none; }
-.js .paper.flat { transform: none; cursor: auto; }
+.paper:focus { outline: none; }
+/* folded in three and attached to the email, until it is tapped */
+.letter { position: relative; max-width: 470px; margin: 0 auto; padding: 16px 20px 34px; border-radius: 24px; background: #100E1D; border: 1px solid #4A4470; font-size: 16px; line-height: 1.4; }
+.letter .subject { font-size: 18px; font-weight: 700; margin: 2px 0; }
+.letter + .paper-spot { margin-top: -16px; padding: 0 10px; }
+.js .paper, .attach { transform: rotate(-1.4deg); transition: transform .3s; }
+.js .opened .paper { transform: none; }
+.js .s2:not(.opened) .paper { clip-path: inset(-30px -20px 66.67% -20px); }
+.attach { position: absolute; left: 10px; right: 10px; top: 0; height: 33.33%; transform-origin: 50% 150%; border-radius: 2px; box-shadow: 0 2px 0 #CFC8B4, 0 4px 0 #FFFDF6, 0 6px 0 #CFC8B4, 0 24px 26px -14px #000A; }
+.attach .cue { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); margin: 0; padding: 10px 20px; border-radius: 22px; font-size: 16px; line-height: 24px; white-space: nowrap; }
+.attach:hover .cue { background: var(--violet-down); }
+.opened .attach { display: none; }
+.folds { position: absolute; left: 10px; right: 10px; top: 0; perspective: 1500px; }
+.fold { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transform-style: preserve-3d; }
+.js .fold .paper { transform: none; transition: none; backface-visibility: hidden; }
+.fold > i { position: absolute; inset: 0; background: #F6F1E2; transform: rotateX(180deg); backface-visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .s2 .desk { transition: transform .45s cubic-bezier(.2, .9, .3, 1), opacity .2s; }
+  .js .s2:not(.arrived) .desk { opacity: 0; transform: translateY(-70px); }
+}
+@media (max-width: 999px) { .js .s2:not(.opened) .paper-spot { margin-bottom: calc(var(--rest) * -1); } .js .s2:not(.opened) .land { padding-top: 26px; } }
 .clip { position: absolute; right: 26px; top: -20px; width: 26px; height: 66px; }
 .p-title { font: 700 27px/1 var(--display); letter-spacing: -0.02em; padding-bottom: 13px; border-bottom: 2px solid #221F33; }
 .p-head div { display: grid; grid-template-columns: 78px 1fr; border-bottom: 1px solid #CFC8B4; padding: 6px 0 4px; }
@@ -217,24 +235,13 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .land { max-width: 470px; margin: 22px auto 0; }
 .js .land { display: grid; gap: 10px; }
 .js #deal2 { position: relative; }
-.drop { position: absolute; inset: 8px; display: grid; place-items: center; border: 2px dashed #A9A2C6; border-radius: 16px; font-weight: 600; font-size: 16px; text-align: center; padding: 10px; }
-.js #deal2:not(.open) { background: #241E48; color: #F5F2FF; }
-.js #deal2:not(.open) .deal-in { visibility: hidden; }
-.js #deal2:not(.open) .deal-in { height: 60px; overflow: hidden; }
-@media (max-width: 999px) {
-  .js .s2 .land:not(.finished) { position: sticky; bottom: 0; z-index: 6; max-width: none; margin: 18px calc(var(--gutter) * -1) 0; padding: 12px var(--gutter) 10px; background: #1D183A; justify-items: center; }
-  .js .s2 .land > * { width: 100%; max-width: 560px; }
-  .js .s2 .land:not(.finished) #forward { order: -1; }
-  .js .s2 .land:not(.finished) #deal2 { width: auto; background: none; padding: 0; border-radius: 0; }
-  .js .s2 .land:not(.finished) .deal-in { display: none; }
-  .js .s2 .land:not(.finished) .drop { position: static; border: 0; padding: 0; min-height: 44px; font-size: 15px; font-weight: 500; }
-  .js .s2 .land .fine-pointer { display: none; }
-  .js .s2 .land .coarse-pointer { display: inline; }
-}
-#deal2.open .drop { display: none !important; }
-.js #deal2.over:not(.open) { background: var(--marker); color: var(--ink); }
-.coarse-pointer { display: none; }
-@media (pointer: coarse) { .coarse-pointer { display: inline; } .fine-pointer { display: none; } }
+.js #deal2, .js #deal2 .line::before, .js #deal2 .line i { transition: background-color .3s, border-color .3s; }
+.js .s2:not(.opened) #deal2 { background: #241E48; }
+.js .s2:not(.opened) #line2::before { background: #38315F; }
+.js .s2:not(.opened) #line2 li i { background: #241E48; border-color: #4A4478; }
+.js #deal2 .deal-head b { transition: opacity .3s; } .js .s2:not(.opened) .deal-head b { opacity: 0; }
+.itself { padding: 0 6px; font-size: 17px; line-height: 1.4; font-weight: 600; } .itself .quiet { margin-top: 5px; font-size: 14.5px; font-weight: 400; color: #B7B1D3; }
+.js .itself { display: none; } .js .read + .itself { display: block; }
 .js #line2::before { background: #E9E4F6; }
 .js #line2::after { background: #17142B; transition-duration: .22s; }
 .js #line2 li > :not(i) { visibility: hidden; }
@@ -245,8 +252,6 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 @keyframes land { from { transform: scale(.2); } }
 .js #deal2 .deal-note, .js #deal2 .st { visibility: hidden; }
 .js #deal2.read .deal-note, .js #deal2.read .st { visibility: visible; }
-.js .land.finished #forward { display: none; }
-.js .land .btn.big { width: 100%; }
 
 /* ---- tear-off days ---- */
 .flick { position: absolute; inset: 0; background: #B9A6E6; opacity: 0; pointer-events: none; }
@@ -355,7 +360,6 @@ html:not(.js) .panel { padding-bottom: 24px; }
 .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 128px; margin-top: 14px; padding: 0 22px; border-radius: 22px; background: var(--violet); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
 .pill:hover { background: var(--violet-down); }
 .home-deal { padding-bottom: 6px; }
-.none { color: var(--soft); font-size: 16px; }
 
 .stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 14px 0 12px; text-align: center; }
 .stops li { position: relative; display: flex; flex-direction: column; align-items: center; color: #6A6485; }
@@ -406,9 +410,6 @@ html:not(.js) .panel { padding-bottom: 24px; }
 .note { font-size: 14px; line-height: 1.45; color: var(--soft); margin-top: 10px; }
 .docs li { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0 0; font-size: 16px; }
 .docs span { font-size: 12.5px; text-transform: uppercase; color: var(--soft); }
-.empty { padding: 44px 0 50px; max-width: 420px; }
-.empty h3 { font-size: 27px; letter-spacing: -0.03em; } .empty p { margin: 10px 0 20px; font-size: 17px; }
-
 #auto5 { width: 100%; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--wash); font-size: 16px; }
 #auto5 small { display: block; font-size: 14px; line-height: 1.4; color: var(--soft); }
 #auto5:focus-visible { outline-offset: 2px; }
@@ -545,7 +546,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
 /* ---- bigger screens ---- */
 @media (min-width: 700px) {
   .end { margin-top: 96px; } .act { display: flex; align-items: center; gap: 18px; margin-top: 26px; } .act .btn { width: auto; min-height: 66px; padding: 0 44px; font-size: 20px; }
-  .paper { padding: 38px 40px 26px; }
+  .paper { padding: 46px 40px 26px; }
   .p-title { font-size: 36px; }
   .p-head dt { font-size: 14px; line-height: 24px; } .p-head div { grid-template-columns: 96px 1fr; } .p-head dd { font-size: 16px; line-height: 24px; }
   .p-body { font-size: 16.5px; } .paper-spot, .land { max-width: 560px; }
@@ -607,11 +608,12 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .phone { max-width: 410px; }
 
   /* 2. the paper on one side, the line it fills on the other */
-  .s2 { grid-template: "say thing" auto "land thing" auto "next thing" 1fr ". skip" 56px / minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; }
+  .s2 { grid-template: "say thing" auto "land thing" auto "next thing" 1fr ". skip" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; }
   .s2 .say { margin-bottom: 36px; }
   .s2 .land { grid-area: land; max-width: none; width: 100%; margin: 0; gap: 18px; }
-  .js #deal2:not(.open) .deal-in { height: auto; }
-  .js .land .btn.big { width: auto; justify-self: start; }
+  .letter { max-width: 560px; padding: 20px 26px 40px; font-size: 17px; } .letter .subject { font-size: 21px; }
+  .js .s2.arrived:not(.opened) .desk { transform: translateY(calc(var(--rest) / 2)); } .attach .cue { bottom: -40px; font-size: 18px; padding: 12px 26px; border-radius: 26px; }
+  .itself { font-size: 20px; } .itself .quiet { font-size: 16px; }
   .s2 .go.ready { margin-top: 18px; }
   .deal { padding: 26px 22px 24px; } .deal-head { margin-bottom: 20px; }
   .s2 .line span.mono { font-size: 17px; line-height: 1.5; font-weight: 600; }
@@ -656,6 +658,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
 @media (min-width: 1000px) and (max-width: 1239px) {
   .s1, .s4 { column-gap: 40px; }
   .s3 { grid-template-columns: minmax(0, 1fr) 500px; } .s3 .low { width: 330px; } .s3.awake .tear { transform: translateX(-170px) scale(.48); } .s3 .stack { padding: 6px 10px 18px; }
+  .s2 h2:not(.vh) { font-size: 6.5vw; }
   .s2 .line b, .s3 .line b { font-size: 13px; } .s2 .line span.mono { font-size: 14px; } .deal { padding: 24px 14px 20px; }
 }
 @media (min-width: 1000px) and (max-width: 1199px) { .story { gap: 18px; padding-left: 50px; } .story .clock { font-size: 21px; } .way { flex-basis: 110px; } }

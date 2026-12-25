@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>GetKlosed: an assistant for real estate agents</title>
-<meta name="description" content="GetKlosed is an assistant for Ontario real estate agents that works from their Gmail. It answers leads, opens a deal from the signed offer you forward, and warns you before something is due." />
+<meta name="description" content="GetKlosed is an assistant for Ontario real estate agents that works from their Gmail. It answers leads, opens a deal from the signed offer in your inbox, and warns you before something is due." />
 <link rel="canonical" href="https://getklosed.ca/" />
 <meta name="theme-color" content="#17142B" />
 <meta property="og:type" content="website" />
@@ -141,11 +141,16 @@
 
 <!-- 2. The offer -->
 <section class="scene s2" id="offer" data-scene="2" aria-labelledby="h2">
-  <div class="say"><h2 id="h2"><span class="sr">Scene 2 of 5. </span>They signed. Forward&nbsp;it.</h2></div>
+  <div class="say"><h2 id="h2"><span class="sr">Scene 2 of 5. </span>They signed. <br />The deal opens&nbsp;itself.</h2></div>
 
   <div class="desk" data-ui>
-    <div class="paper-spot">
-      <div class="paper" id="paper">
+    <div class="letter">
+      <p class="from"><b>Marcus Bell, buyers' agent</b><span class="mono">12:20 AM</span></p>
+      <p class="subject">Signed offer, 45 Maple Ave</p>
+      <p>Both sides have signed. The offer is attached.</p>
+    </div>
+    <div class="paper-spot" id="spot">
+      <div class="paper" id="paper" tabindex="-1">
         <svg class="clip" viewBox="0 0 30 76" aria-hidden="true"><g id="clip"><path d="M8 22v36a7 7 0 0 0 14 0V14a10 10 0 0 0-20 0v42" fill="none" stroke="#8E8AA3" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22v36a7 7 0 0 0 14 0V14" fill="none" stroke="#D5D2E2" stroke-width=".9" stroke-linecap="round"/></g></svg>
         <p class="p-title">Offer to Buy</p>
         <dl class="p-head">
@@ -164,12 +169,12 @@
         </div>
         <p class="p-foot"><span></span><span class="p-init" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M6 7c6-3 12-3 17-3M14 5c-1 6-3 11-5 15m12-9c-1 4-2 8 1 8 4 0 5-5 8-9-1 4-1 8 3 8"/></svg></span></p>
       </div>
+      <button type="button" class="attach js-only" id="attach"><span class="cue">Tap to open the offer</span></button>
     </div>
   </div>
 
   <div class="land" data-ui>
     <div class="deal" id="deal2">
-      <p class="drop js-only" id="drop"><span class="fine-pointer">Drag the offer here</span><span class="coarse-pointer">Or swipe the paper</span></p>
       <div class="deal-in">
         <p class="deal-head"><b>45 Maple Ave</b><span class="st ok">Deal open</span></p>
         <ol class="line" id="line2">
@@ -182,7 +187,10 @@
         <p class="deal-note">The offer is filed in your Google Drive.</p>
       </div>
     </div>
-    <button type="button" class="btn big js-only" id="forward">Forward it</button>
+    <div class="itself" id="itself">
+      <p>No forwarding. GetKlosed spotted it in your inbox.</p>
+      <p class="quiet">Rather forward offers yourself? This can be switched off.</p>
+    </div>
   </div>
   <a class="go js-only" href="#days" data-go="2"><span class="go-skip">Skip ahead</span><span class="go-next">Next: the days go by</span></a>
 </section>
@@ -317,7 +325,7 @@
       <li><time>11:49 PM</time><p>Told Devon Reid that 20 Pine takes offers Tuesday.</p></li>
       <li><time>11:54 PM</time><p>Answered Helen Park about selling in the spring.</p></li>
       <li><time>11:56 PM</time><p>You replied to Sarah Okafor, who wants to offer on 12 Oak.</p></li>
-      <li><time>12:21 AM</time><p>Opened 45 Maple from the offer you forwarded. Closing Apr 30.</p></li>
+      <li><time>12:21 AM</time><p>Opened 45 Maple from the signed offer in your inbox. Closing Apr 30.</p></li>
       <li><time>Mar 8</time><p>Chased the financing waiver. It's in, and 45 Maple is firm.</p></li>
       <li><time>5:49 AM</time><p>Checked what's due this week.</p></li>
       <li><time>5:50 AM</time><p>Saved your note: Sarah prefers mornings.</p></li>
