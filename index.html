@@ -68,8 +68,8 @@
       <g transform="rotate(-22 146 118)">
         <path d="M150 112c-8 0-14 5-16 12l-14 26v118c0 6 4 10 10 10h54c6 0 10-4 10-10V150l-16-26c-3-7-10-12-18-12h-10Zm6 12a7 7 0 1 1 0 14 7 7 0 0 1 0-14Z" fill="#CFC6AE" fill-rule="evenodd"/>
         <path d="M129 176h56M129 234h56" stroke="#A79D82" stroke-width="1.5"/>
-        <text x="157" y="200" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="600" fill="#2A2540">45</text>
-        <text x="157" y="221" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="600" fill="#2A2540">Maple</text>
+        <text x="157" y="200" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="600" fill="#2A2540">20</text>
+        <text x="157" y="221" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="600" fill="#2A2540">Pine</text>
       </g>
     </svg>
 
@@ -80,23 +80,23 @@
         <div class="views">
           <div class="view inbox js-only on" data-view="inbox" tabindex="-1">
             <h2 class="vh">Inbox <span class="mono" id="unread">3 unread</span></h2>
-            <button type="button" class="row" data-open="b"><span class="who">Devon Reid</span><span class="when mono">11:46 PM</span><span class="prev">Is 45 Maple still available?</span><span class="mark"></span></button>
+            <button type="button" class="row" data-open="b"><span class="who">Devon Reid</span><span class="when mono">11:46 PM</span><span class="prev">Is 20 Pine still available?</span><span class="mark"></span></button>
             <button type="button" class="row" data-open="a"><span class="who">Helen Park</span><span class="when mono">11:44 PM</span><span class="prev">We're thinking of selling in the spring. Where do we start?</span><span class="mark"></span></button>
             <button type="button" class="row" data-open="c"><span class="who">Sarah Okafor</span><span class="when mono">11:41 PM</span><span class="prev">We want to make an offer on 12&nbsp;Oak.</span><span class="mark"></span></button>
           </div>
 
           <article class="view mail" data-view="b" tabindex="-1" aria-label="Email from Devon Reid">
             <button type="button" class="back js-only" data-back>Inbox</button>
-            <div class="msg"><p class="from"><b>Devon Reid</b><span class="mono">11:46 PM</span></p><p>Is 45 Maple still available?</p></div>
+            <div class="msg"><p class="from"><b>Devon Reid</b><span class="mono">11:46 PM</span></p><p>Is 20 Pine still available?</p></div>
             <div class="swap">
             <div class="text" data-text="b">
               <p class="from"><b>Text from GetKlosed</b><span>now</span></p>
-              <p>Devon Reid just asked: "Is 45 Maple still available?" Reply with the answer and we'll send a polished email back.</p>
+              <p>Devon Reid just asked: "Is 20 Pine still available?" Reply with the answer and we'll send a polished email back.</p>
               <button type="button" class="btn wide js-only" data-send="b">Yes, offers Tuesday</button>
             </div>
             <div class="reply">
               <p class="mine step"><span class="sr">You texted: </span>Yes, offers Tuesday</p>
-              <p class="step">Hi Devon, yes, 45 Maple is still available.</p>
+              <p class="step">Hi Devon, yes, 20 Pine is still available.</p>
               <p class="step">The sellers are looking at offers on Tuesday.</p>
               <p class="step">Would you like to see it before then? Tell me which days work for you.</p>
             </div>
@@ -270,7 +270,7 @@
         <div class="status" aria-hidden="true"><time data-clock="4">5:48 AM</time><span class="batt"><i></i></span></div>
         <p class="thread-to">GetKlosed</p>
         <div class="thread" id="thread" role="log" aria-label="Text conversation">
-          <div class="turn" data-turn="due"><p class="me">What's due this week?</p><p class="it" data-due="open">Tue Mar 9: 45 Maple, financing condition. Nothing on file yet.<br />Thu Mar 11: 8 Birch, inspection condition.</p><p class="it" data-due="firm">Thu Mar 11: 8 Birch, inspection condition.<br />45 Maple is firm. Closing is Apr 30.</p></div>
+          <div class="turn" data-turn="due"><p class="me">What's due this week?</p><p class="it" data-due="open">Tue Mar 9: 45 Maple, financing condition. Nothing on file yet.</p><p class="it" data-due="firm">Nothing due this week.<br />45 Maple is firm. Closing is Apr 30.</p></div>
           <div class="turn" data-turn="note"><p class="me">Note for Sarah: prefers mornings</p><p class="it">Note saved for Sarah Okafor.</p></div>
           <div class="turn" data-turn="submit"><p class="me">Submit 45 Maple</p>
             <div class="it pack"><p>Ready to submit to your deals team.</p>
@@ -297,12 +297,12 @@
   <p class="skipped js-only" id="skipped">You skipped ahead, so this is how it would have gone.</p>
   <div class="dash" id="dash" data-ui>
     <div class="tabs js-only" role="tablist" aria-label="Your dashboard">
-      <button type="button" role="tab" id="tab-home" aria-controls="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" id="tab-today" aria-controls="today" aria-selected="true">Today</button>
       <button type="button" role="tab" id="tab-deals" aria-controls="deals" aria-selected="false" tabindex="-1">Deals</button>
       <button type="button" role="tab" id="tab-leads" aria-controls="leads" aria-selected="false" tabindex="-1">Leads</button>
     </div>
 
-    <div class="panel" id="home" role="tabpanel" aria-label="Home" tabindex="-1">
+    <div class="panel" id="today" role="tabpanel" aria-label="Today" tabindex="-1">
       <p class="stamp">Updated 7:00 AM</p>
       <p class="headline" id="lead">Nothing needs you today.</p>
       <div class="cols"><div>
@@ -319,7 +319,7 @@
       <p class="state ok">On track.</p></div>
       <div class="wash"><h3>While you slept</h3>
       <ol id="brief">
-      <li><time>11:49 PM</time><p>Told Devon Reid that 45 Maple takes offers Tuesday.</p></li>
+      <li><time>11:49 PM</time><p>Told Devon Reid that 20 Pine takes offers Tuesday.</p></li>
       <li><time>11:54 PM</time><p>Answered Helen Park about selling in the spring.</p></li>
       <li><time>11:56 PM</time><p>You replied to Sarah Okafor, who wants to offer on 12 Oak.</p></li>
       <li><time>12:21 AM</time><p>Opened 45 Maple from the offer you forwarded. Closing Apr 30.</p></li>

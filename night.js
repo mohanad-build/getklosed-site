@@ -492,7 +492,7 @@
   function row(key) {
     return {
       a: { auto: 'Answered Helen Park about selling in the spring.', sent: 'You sent Helen Park a reply about selling in the spring.' },
-      b: { sent: 'Told Devon Reid that 45 Maple takes offers Tuesday.' },
+      b: { sent: 'Told Devon Reid that 20 Pine takes offers Tuesday.' },
       c: { sent: 'You replied to Sarah Okafor, who wants to offer on 12 Oak.' },
       offer: { open: 'Opened 45 Maple from the offer you forwarded. Closing Apr 30.' },
       chase: { done: "Chased the financing waiver. It's in, and 45 Maple is firm." },
@@ -519,7 +519,7 @@
     if (n.chase === 'buzz') c.push(['Due ' + when(n), 'Financing waiver, 45 Maple Ave', 'Financing condition is due ' + when(n) + '. Nothing on file yet.', 'Chase them', '#days']);
     if (n.chase === 'draft') c.push(['Ready for review', 'Email to Marcus Bell', 'Asks for the 45 Maple financing waiver. Nothing sends until you approve.', 'Review', '#days']);
     if (n.c === 'asked') c.push(['Hot lead', 'Sarah Okafor wants to make an offer on 12 Oak', 'Your reply is ready. Nothing goes to Sarah until you send it.', 'Review', '#inbox', 'c']);
-    if (n.b === 'asked') c.push(['Waiting on you', 'Devon Reid asked if 45 Maple is available', 'We need your answer before we can reply.', 'Answer', '#inbox', 'b']);
+    if (n.b === 'asked') c.push(['Waiting on you', 'Devon Reid asked if 20 Pine is available', 'We need your answer before we can reply.', 'Answer', '#inbox', 'b']);
     if (n.a === 'draft') c.push(['Ready for review', 'Reply to Helen Park', 'Nothing goes to Helen until you send it.', 'Review', '#inbox', 'a']);
     if (n.submit === 'ready') c.push(['Ready for review', 'Submission for 45 Maple Ave', 'Nothing sends until you approve.', 'Review', '#ask']);
     return c;
@@ -552,7 +552,7 @@
     var reply = 'Waiting on their reply';
     var list = [
       { name: 'Sarah Okafor', status: 'Hot', text: 'Wants to make an offer on 12 Oak.' + (n.c === 'sent' ? ' You replied.' : ' Your reply is ready.'), time: '11:41 PM', note: n.note === 'done' && 'Prefers mornings' },
-      { name: 'Devon Reid', status: n.b === 'sent' ? reply : 'Waiting on you', text: n.b === 'sent' ? 'Knows that 45 Maple takes offers Tuesday.' : 'Asked if 45 Maple is still available.', time: '11:46 PM' },
+      { name: 'Devon Reid', status: n.b === 'sent' ? reply : 'Waiting on you', text: n.b === 'sent' ? 'Knows that 20 Pine takes offers Tuesday.' : 'Asked if 20 Pine is still available.', time: '11:46 PM' },
       { name: 'Helen Park', status: n.a === 'draft' ? 'Warm' : reply, text: 'Thinking of selling in the spring.' + { auto: ' Answered.', sent: ' You replied.', draft: ' Your reply is ready.' }[n.a], time: '11:44 PM', note: extra.helen && 'Wants to sell in the spring' }
     ];
     if (n.skipped) list.push({ name: 'Omar Haddad', status: reply, text: 'Followed up on day 7. No answer yet.', time: '6:30 AM' });
@@ -563,7 +563,7 @@
   function short(name) { return name.replace(/ (.).*/, ' $1.'); }
 
   var NUMBERS = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-  function home(n) {
+  function today(n) {
     var cards = needs(n), rows = slept(n), leads = people(n), deal = hasDeal(n);
     var head = NUMBERS[cards.length] + (cards.length > 1 ? ' things need' : cards.length ? ' thing needs' : ' needs') + ' you today.';
     var html = '<p class="stamp">Updated ' + format(now[5]) + '</p><p class="headline" id="lead">' + head + '</p><div class="cols"><div>';
@@ -597,14 +597,13 @@
       '<dl><div><dt>Price</dt><dd>$912,000</dd></div><div><dt>Deposit</dt><dd>$45,000 <span>Received</span></dd></div></dl></div>' +
       '<h3>Checklist</h3>' +
       '<h4 class="cap">Needed</h4><ul class="checks">' + (open ? check(warned(n) ? 'need' : 'open', 'Financing waiver', 'Due Mar 9') : '<li class="nil">Nothing needed right now.</li>') + '</ul>' +
-      '<h4 class="cap">Waiting</h4><ul class="checks">' + check('wait', 'Additional deposit receipt', 'Only if there is a second deposit') + '</ul>' +
       '<h4 class="cap">Done</h4><ul class="checks">' + (open ? '' : check('in', 'Financing waiver', 'On file since Mar ' + n.firm)) + check('in', 'Deposit receipt', 'On file since Mar 3') + '</ul></div><div>';
     html += '<div class="box"><h3>Submit to your deals team</h3>' + (n.submit === 'sent'
       ? '<p class="done" id="deal-sent">Submitted to the deals team.</p>'
       : (open ? '<p class="cap need">1 thing they will ask for</p><p class="ask-for">Financing waiver is not on file</p>' : '') +
         '<button type="button" class="btn wide" data-task="submit">Draft the submission</button><p class="note">You see the email before anything sends.</p>') + '</div>';
     html += '<div class="wash"><h3>Documents</h3><ul class="docs"><li>Accepted offer<span class="mono">Mar 2</span></li><li>Deposit receipt<span class="mono">Mar 3</span></li>' +
-      (open ? '' : '<li>Waiver<span class="mono">Mar ' + n.firm + '</span></li>') + '</ul><p class="note">Filed in your Google Drive.</p></div>';
+      (open ? '' : '<li>Financing waiver<span class="mono">Mar ' + n.firm + '</span></li>') + '</ul><p class="note">Filed in your Google Drive.</p></div>';
     return html + '</div></div>';
   }
   function leadCard(l) {
@@ -629,7 +628,7 @@
   function brief() {
     var n = night();
     $('#skipped').style.display = n.skipped ? '' : 'none';
-    $('#home').innerHTML = home(n);
+    $('#today').innerHTML = today(n);
     $('#deals').innerHTML = deals(n);
     $('#leadlist').innerHTML = people(n).map(leadCard).join('');
     $('#chips').innerHTML = chips(n);
@@ -689,7 +688,7 @@
     var html = '<div class="approval"><p class="cap">Ready to ' + (sub ? 'submit' : 'send') + ' \u00b7 from your Gmail</p>' +
       '<p class="kv"><span>To</span><b>' + (sub ? 'Your deals team' : t.to) + '</b></p><p class="kv"><span>Subject</span><b>' + (sub ? 'Deal submission: 45 Maple Ave' : t.subject) + '</b></p>';
     html += sub
-      ? '<p>45 Maple Ave. Seller sale. Closing Apr 30.</p><p><b>Attached:</b> accepted offer, deposit receipt' + (missing(n) ? '.' : ', waiver.') + '</p>' + (missing(n) ? '<p class="amber">Still outstanding: financing waiver.</p>' : '')
+      ? '<p>45 Maple Ave. Seller sale. Closing Apr 30.</p><p><b>Attached:</b> accepted offer, deposit receipt' + (missing(n) ? '.' : ', financing waiver.') + '</p>' + (missing(n) ? '<p class="amber">Still outstanding: financing waiver.</p>' : '')
       : '<p>' + t.text + '</p><p class="note">Plus your sign-off and signature.</p>';
     return html + '</div><button type="button" class="btn wide" data-approve="' + key + '">Approve and ' + (sub ? 'submit' : 'send') + '</button><p class="note">Nothing sends until you approve.</p>';
   }
