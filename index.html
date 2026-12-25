@@ -1,471 +1,420 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GetKlosed: Close more. Stress less.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GetKlosed: an assistant for real estate agents</title>
+<meta name="description" content="GetKlosed is an assistant for Ontario real estate agents that works from their Gmail. It answers leads, opens a deal from the signed offer in your inbox, and warns you before something is due." />
+<link rel="canonical" href="https://getklosed.ca/" />
+<meta name="theme-color" content="#17142B" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://getklosed.ca/" />
+<meta property="og:site_name" content="GetKlosed" />
+<meta property="og:title" content="It's 11:47 PM. A buyer just emailed you." />
+<meta property="og:description" content="An assistant for real estate agents that works from their Gmail. Play one night." />
+<meta property="og:image" content="https://getklosed.ca/preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A signed offer with its closing date highlighted, above a deal line from Accepted to Closing." />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg: #0a0a0a;
-    --surface: #111111;
-    --surface-2: #181818;
-    --border: rgba(255,255,255,0.08);
-    --border-strong: rgba(255,255,255,0.14);
-    --violet: #7C3AED;
-    --violet-bright: #8B5CF6;
-    --violet-soft: rgba(124,58,237,0.13);
-    --text: #FAFAFA;
-    --muted: #8b8b93;
-    --muted-2: #65656d;
-    --font: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  body { min-height: 100vh; overflow-x: hidden; }
-  ::selection { background: var(--violet); color: #fff; }
-
-  /* hairline grid, pushed to the right half behind the feed */
-  .grid-bg {
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
-    background-size: 58px 58px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 78% 42%, #000 10%, transparent 70%);
-    mask-image: radial-gradient(ellipse 70% 80% at 78% 42%, #000 10%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .shell { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 0 40px; }
-
-  /* ---------------- NAV ---------------- */
-  nav { display: flex; align-items: center; justify-content: space-between; height: 80px; }
-  .nav-right { display: flex; align-items: center; gap: 30px; }
-  .nav-link { font-size: 14.5px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .18s ease; white-space: nowrap; }
-  .nav-link:hover { color: var(--text); }
-
-  /* ---------------- LOGO ---------------- */
-  .logo { display: inline-flex; align-items: center; gap: 11px; user-select: none; }
-  .logo-mark { width: 31px; height: 31px; border-radius: 9px; background: var(--violet); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(124,58,237,0.4), inset 0 1px 0 rgba(255,255,255,0.22); }
-  .logo-mark svg { width: 19px; height: 19px; }
-  .logo-word { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-  .logo-word .k { color: var(--violet-bright); }
-
-  /* ---------------- BUTTONS ---------------- */
-  .btn { font-family: var(--font); font-weight: 600; border: none; cursor: pointer; border-radius: 11px; transition: transform .12s ease, background .18s ease, box-shadow .18s ease; }
-  .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 6px 22px rgba(124,58,237,0.36); }
-  .btn-primary:hover { background: var(--violet-bright); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 10px 30px rgba(124,58,237,0.46); }
-  .btn-primary:active { transform: translateY(0); }
-
-  /* ---------------- HERO (editorial split) ---------------- */
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.04fr 0.96fr;
-    gap: 64px;
-    align-items: center;
-    min-height: calc(100vh - 80px);
-    padding: 32px 0 64px;
-  }
-  .col-copy { max-width: 600px; }
-
-  .status-line {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.01em;
-    color: var(--muted);
-    padding: 7px 14px 7px 12px;
-    border: 1px solid var(--border); border-radius: 100px;
-    background: rgba(255,255,255,0.022);
-  }
-  .status-line .ping { position: relative; width: 8px; height: 8px; }
-  .status-line .ping i { position: absolute; inset: 0; border-radius: 50%; background: var(--violet-bright); }
-  .status-line .ping i.wave { animation: ping 1.8s cubic-bezier(0,0,0.2,1) infinite; }
-  @keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%,100% { transform: scale(2.6); opacity: 0; } }
-  .status-line b { color: var(--text); font-weight: 600; }
-
-  h1.display {
-    margin-top: 26px;
-    font-size: clamp(46px, 5.6vw, 80px);
-    font-weight: 800;
-    line-height: 1.0;
-    letter-spacing: -0.038em;
-    text-wrap: balance;
-  }
-  h1.display .accent { color: var(--violet-bright); }
-
-  .sub {
-    margin-top: 26px;
-    font-size: clamp(17px, 1.4vw, 19.5px);
-    line-height: 1.55; color: var(--muted);
-    max-width: 46ch; font-weight: 400; text-wrap: pretty;
-  }
-  .sub b { color: #d4d4d8; font-weight: 500; }
-
-  .cta-row { margin-top: 36px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-  .btn-hero { padding: 15px 26px; font-size: 16px; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
-  .btn-hero svg { width: 17px; height: 17px; }
-  .micro { font-family: var(--mono); font-size: 12.5px; color: var(--muted-2); line-height: 1.5; }
-  .micro b { color: var(--muted); font-weight: 500; }
-
-
-  /* ---------------- LIVE FEED ---------------- */
-  .col-feed { display: flex; justify-content: flex-end; }
-  .feed-panel {
-    width: 100%; max-width: 480px;
-    border: 1px solid var(--border-strong); border-radius: 18px;
-    background: var(--surface);
-    box-shadow: 0 40px 120px -50px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.4);
-    overflow: hidden; display: flex; flex-direction: column;
-  }
-  .feed-head {
-    display: flex; align-items: center; gap: 11px;
-    padding: 14px 18px; border-bottom: 1px solid var(--border);
-    font-family: var(--mono); font-size: 11.5px;
-    background: rgba(255,255,255,0.012);
-  }
-  .fh-live { display: inline-flex; align-items: center; gap: 7px; color: var(--violet-bright); font-weight: 500; letter-spacing: 0.08em; }
-  .fh-live .livedot { width: 7px; height: 7px; border-radius: 50%; background: var(--violet-bright); animation: pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-  .fh-title { color: var(--muted); }
-  .fh-count { margin-left: auto; color: var(--muted-2); }
-
-  .feed-body {
-    position: relative;
-    height: 484px; overflow: hidden;
-    padding: 26px 22px 24px 26px;
-    display: flex; flex-direction: column; gap: 16px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 100%);
-  }
-  .feed-spine { position: absolute; left: 35px; top: 20px; bottom: 0; width: 1.5px; background: linear-gradient(to bottom, var(--border) 0%, transparent 96%); }
-
-  .ev { position: relative; z-index: 1; animation: pop .45s cubic-bezier(0.16,1,0.3,1) both; }
-  @keyframes pop { from { transform: translateY(10px); } to { transform: none; } }
-
-  .ev-time { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; margin-left: -4px; white-space: nowrap; }
-  .ev-time .tdot { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-2); border: 1.5px solid var(--muted-2); flex-shrink: 0; }
-  .ev-time .tstamp { color: var(--text); font-weight: 500; white-space: nowrap; }
-  .ev-time .ttag { color: var(--muted-2); white-space: nowrap; }
-
-  .ev-in { display: flex; align-items: flex-end; gap: 9px; padding-left: 2px; }
-  .ev-in .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
-  .bub { font-size: 13.8px; line-height: 1.5; padding: 11px 14px; border-radius: 13px; max-width: 78%; }
-  .bub-in { background: var(--surface-2); color: #e6e6ea; border-bottom-left-radius: 5px; }
-
-  .ev-ai { padding-left: 30px; }
-  .ai-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--violet-bright); margin-bottom: 8px; letter-spacing: 0.01em; white-space: nowrap; }
-  .bub-ai { background: var(--violet-soft); border: 1px solid rgba(124,58,237,0.28); color: #efeafb; border-radius: 13px; border-top-left-radius: 5px; font-size: 13.8px; line-height: 1.55; padding: 12px 15px; max-width: 100%; min-height: 20px; }
-  .cur { display: inline-block; width: 2px; height: 1.02em; background: var(--violet-bright); vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(2) infinite; }
-  @keyframes blink { 0%,50% { opacity: 1; } 50.01%,100% { opacity: 0; } }
-
-  .ev-status { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-left: 30px; white-space: nowrap; }
-  .ev-status .chk { width: 17px; height: 17px; border-radius: 50%; background: rgba(124,58,237,0.18); color: var(--violet-bright); display: grid; place-items: center; flex-shrink: 0; }
-
-  .ev-klosed { display: flex; align-items: center; gap: 13px; padding: 13px 16px; margin-left: 16px; background: var(--violet); border-radius: 14px; box-shadow: 0 10px 30px -12px rgba(124,58,237,0.7), inset 0 1px 0 rgba(255,255,255,0.2); }
-  .ev-klosed .kstamp { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.16); display: grid; place-items: center; flex-shrink: 0; }
-  .ev-klosed .ktext { display: flex; flex-direction: column; line-height: 1.25; }
-  .ev-klosed .ktext b { font-size: 14.5px; font-weight: 700; color: #fff; white-space: nowrap; }
-  .ev-klosed .ktext span { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 3px; white-space: nowrap; }
-  .ev-klosed .klabel { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; color: rgba(255,255,255,0.85); }
-
-  /* ---------- robust entrance: opacity is ALWAYS 1; only transform animates,
-     so a frozen first frame (or no-JS) still shows content, never a blank. ---------- */
-  .reveal { transform: none; transition: transform .7s cubic-bezier(0.16,1,0.3,1); }
-  body.preanim .reveal { transform: translateY(18px); transition: none; }
-  .reveal.d1 { transition-delay: .04s; } .reveal.d2 { transition-delay: .11s; }
-  .reveal.d3 { transition-delay: .19s; } .reveal.d4 { transition-delay: .28s; }
-  .reveal.d5 { transition-delay: .38s; } .reveal.d6 { transition-delay: .48s; }
-  @media (prefers-reduced-motion: reduce) {
-    .reveal { transform: none !important; transition: none !important; }
-    .cur, .fh-live .livedot, .status-line .ping i.wave, .ev { animation: none !important; }
-  }
-
-  @media (max-width: 1000px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 44px; min-height: 0; padding: 48px 0 72px; align-items: start; }
-    .col-feed { justify-content: flex-start; }
-    .feed-panel { max-width: 100%; }
-    .nav-link.hide-sm { display: none; }
-  }
-  @media (max-width: 560px) { .shell { padding: 0 22px; } }
-
-  /* ---------------- CONTACT SECTION + FOOTER ---------------- */
-  .contact-section {
-    text-align: center;
-    padding: 96px 0;
-    max-width: 640px;
-    margin: 0 auto;
-  }
-  .contact-headline {
-    font-size: clamp(32px, 3.6vw, 54px);
-    font-weight: 700;
-    letter-spacing: -0.038em;
-    margin: 0 0 20px;
-  }
-  .contact-pitch {
-    font-size: clamp(17px, 1.4vw, 19.5px);
-    line-height: 1.55;
-    color: var(--muted);
-    max-width: 46ch;
-    margin: 0 auto 32px;
-  }
-  .contact-section .btn {
-    padding: 15px 26px;
-    font-size: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    white-space: nowrap;
-  }
-  .contact-section .btn svg { width: 17px; height: 17px; }
-  .site-footer {
-    border-top: 1px solid var(--border);
-    padding: 32px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .footer-copy { font-size: 13px; color: var(--muted-2); }
-  .footer-links { display: flex; gap: 24px; }
-  .footer-links a { font-size: 13px; color: var(--muted-2); text-decoration: none; transition: color .18s ease; }
-  .footer-links a:hover { color: var(--text); }
-</style>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/base.css" />
+<link rel="stylesheet" href="/night.css" />
+<script>document.documentElement.className = 'js';</script>
+<script src="/night.js" defer></script>
 </head>
-<body class="preanim">
-  <div class="grid-bg"></div>
+<body data-tone="night">
+<a class="skip" href="#morning">Skip to the end</a>
 
-  <div class="shell">
-    <nav>
-      <div class="logo">
-        <span class="logo-mark">
-          <svg viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="5.7" r="2.8" fill="none" stroke="#fff" stroke-width="2.3"></circle>
-            <path d="M12 8.5 V20.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
-            <path d="M12 14.7 L17 11.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
-            <path d="M12 14.7 L17 18.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path>
-          </svg>
-        </span>
-        <span class="logo-word">Get<span class="k">Klosed</span></span>
-      </div>
-      <div class="nav-right">
-        <a class="nav-link" href="/privacy.html">Privacy</a>
-        <a class="nav-link" href="/terms.html">Terms</a>
-      </div>
-    </nav>
+<header class="top">
+  <div class="brand-block">
+    <a href="/" class="logo" aria-label="GetKlosed home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g id="mark" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="12" cy="5.7" r="2.8" stroke-width="2.3"/><path d="M12 8.5 V20.2M12 14.7 L17 11.2M12 14.7 L17 18.2" stroke-width="2.7"/></g></svg></span>
+      <span class="logo-word">Get<span class="k">Klosed</span></span>
+    </a>
+    <p class="strap">An assistant for real estate agents</p>
+  </div>
+  <nav aria-label="Main">
+    <a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a>
+    <a class="btn small" href="https://calendar.app.google/US1M3JXenX6YSELFA" target="_blank" rel="noopener">Book a demo<span class="sr"> (opens in a new tab)</span></a>
+  </nav>
+</header>
 
-    <main class="hero-grid">
-      <div class="col-copy">
-        <div class="status-line reveal d1">
-          <span class="ping"><i class="wave"></i><i></i></span>
-          <span>AI on duty: <b>4 leads</b> handled since you slept</span>
-        </div>
+<div class="clockbar js-only" role="region" aria-label="Story clock">
+  <div class="who-we-are">
+    <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark"/></svg></span>
+    <p class="strap">An assistant for real estate agents</p>
+    <a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a>
+  </div>
+  <div class="story">
+    <p class="clock"><span class="sr">Story time: </span><time id="clock">11:47 PM</time></p>
+    <p class="way" id="way" role="img" aria-label="Scene 1 of 5"><i></i><i></i><i></i><i></i><i></i></p>
+    <a class="tomorning" href="#morning">Skip to morning</a>
+  </div>
+</div>
 
-        <h1 class="display reveal d2">Close more.<br />Stress <span class="accent">less</span>.</h1>
+<main>
 
-        <p class="sub reveal d3">
-          GetKlosed reads every new lead the second it lands, <b>drafts the reply in your voice</b>, and keeps following up until they respond, at 6am, mid-showing, or while you're closing someone else.
-        </p>
-
-        <div class="cta-row reveal d4">
-          <a href="#get-in-touch" class="btn btn-primary btn-hero">Book a demo
-            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          </a>
-          <span class="micro"><b>Live on your leads in under 10 minutes</b></span>
-        </div>
-      </div>
-
-      <div class="col-feed reveal d6">
-        <div class="feed-panel">
-          <div class="feed-head">
-            <span class="fh-live"><span class="livedot"></span>LIVE</span>
-            <span class="fh-title">GetKlosed is working your inbox</span>
-            <span class="fh-count">2 leads · 0 dropped</span>
-          </div>
-          <div class="feed-body" id="feedBody"></div>
-        </div>
-      </div>
-    </main>
-
-    <section id="get-in-touch" class="contact-section">
-      <h2 class="contact-headline">Ready to see it on your inbox?</h2>
-      <p class="contact-pitch">Book a 30 minute demo. We'll walk you through how GetKlosed handles real leads in your voice.</p>
-      <a href="mailto:mohanad@getklosed.ca?subject=GetKlosed%20demo%20request" class="btn btn-primary">Book a demo
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      </a>
-    </section>
-    <footer class="site-footer">
-      <span class="footer-copy">© 2026 Mohanad Mohamed. All rights reserved.</span>
-      <div class="footer-links">
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="/terms.html">Terms of Service</a>
-        <a href="mailto:mohanad@getklosed.ca">Contact</a>
-      </div>
-    </footer>
+<!-- 1. 11:47 PM -->
+<section class="scene s1" id="inbox" data-scene="1" aria-labelledby="h1">
+  <svg class="street" viewBox="0 60 1600 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#street"/></svg>
+  <div class="say">
+    <p class="sr">Scene 1 of 5</p>
+    <h1 id="h1">It's 11:47&nbsp;PM. A&nbsp;buyer just emailed you.</h1>
   </div>
 
-  <script>
-  (function () {
-    "use strict";
+  <div class="table" data-ui>
+    <div class="phone" id="phone1">
+      <div class="screen dark">
+        <div class="status" aria-hidden="true"><time data-clock="1">11:47 PM</time><span class="batt"><i></i></span></div>
 
-    /* ---- key-K mark, used as AI avatar + Klosed stamp ---- */
-    function feedMark(a, b, size) {
-      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none">' +
-        '<circle cx="12" cy="5.7" r="2.8" stroke="' + a + '" stroke-width="2.3"/>' +
-        '<path d="M12 8.5 V20.2" stroke="' + a + '" stroke-width="2.7" stroke-linecap="round"/>' +
-        '<path d="M12 14.7 L17 11.2" stroke="' + b + '" stroke-width="2.7" stroke-linecap="round"/>' +
-        '<path d="M12 14.7 L17 18.2" stroke="' + b + '" stroke-width="2.7" stroke-linecap="round"/>' +
-        '</svg>';
-    }
-    var CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        <div class="views">
+          <div class="view inbox js-only on" data-view="inbox" tabindex="-1">
+            <h2 class="vh">Inbox <span class="mono" id="unread">3 unread</span></h2>
+            <button type="button" class="row" data-open="b"><span class="who">Devon Reid</span><span class="when mono">11:46 PM</span><span class="prev">Is 20 Pine still available?</span><span class="cue" id="cue" aria-hidden="true">Tap an email</span><span class="mark"></span></button>
+            <button type="button" class="row" data-open="a"><span class="who">Helen Park</span><span class="when mono">11:44 PM</span><span class="prev">We're thinking of selling in the spring. Where do we start?</span><span class="mark"></span></button>
+            <button type="button" class="row" data-open="c"><span class="who">Sarah Okafor</span><span class="when mono">11:41 PM</span><span class="prev">We want to make an offer on 12&nbsp;Oak.</span><span class="mark"></span></button>
+          </div>
 
-    var SCENARIOS = [
-      {
-        initials: "SM", color: "#7C3AED",
-        events: [
-          { type: "time", time: "11:47 PM", tag: "New lead · Zillow", hold: 1100 },
-          { type: "in", text: "Hi, is 28 Maple Ave still available? We'd love to see it.", hold: 1300 },
-          { type: "draft", text: "Hi Sarah and Tom, yes, 28 Maple is still available and a great fit for what you're after. Could I get you in for a private showing this week? Thursday 5pm, or Saturday morning?" },
-          { type: "status", text: "Sent in 9s, while you were offline", hold: 1500 },
-          { type: "time", time: "7:12 AM", tag: "Sarah replied", hold: 1100 },
-          { type: "in", text: "Thursday 5pm is perfect. See you then.", hold: 1300 },
-          { type: "klosed", text: "Showing booked", sub: "Thu · 5:00 PM", hold: 3200 }
-        ]
-      },
-      {
-        initials: "DB", color: "#0EA5E9",
-        events: [
-          { type: "time", time: "6:02 AM", tag: "Follow-up · day 2", hold: 1100 },
-          { type: "draft", text: "Morning Dana, circling back on 91 Birch Ln. I can hold your spot through Friday if that helps. Want me to lock it in?" },
-          { type: "status", text: "Auto follow-up sent, no nudge needed from you", hold: 1500 },
-          { type: "time", time: "8:40 AM", tag: "Dana replied", hold: 1100 },
-          { type: "in", text: "Yes please, lock it in. Thank you!", hold: 1300 },
-          { type: "klosed", text: "Offer moving forward", sub: "91 Birch Ln", hold: 3200 }
-        ]
-      }
-    ];
+          <article class="view mail" data-view="b" tabindex="-1" aria-label="Email from Devon Reid">
+            <button type="button" class="back js-only" data-back>Inbox</button>
+            <div class="msg"><p class="from"><b>Devon Reid</b><span class="mono">11:46 PM</span></p><p>Is 20 Pine still available?</p></div>
+            <div class="swap">
+            <div class="text" data-text="b">
+              <p class="from"><b>Text from GetKlosed</b><span>now</span></p>
+              <p>Devon Reid just asked: "Is 20 Pine still available?" Reply with the answer and we'll send a polished email back.</p>
+              <button type="button" class="btn wide js-only" data-send="b">Yes, offers Tuesday</button>
+            </div>
+            <div class="reply">
+              <p class="mine step"><span class="sr">You texted: </span>Yes, offers Tuesday</p>
+              <p class="step">Hi Devon, yes, 20 Pine is still available.</p>
+              <p class="step">The sellers are looking at offers on Tuesday.</p>
+              <p class="step">Would you like to see it before then? Tell me which days work for you.</p>
+            </div>
+            </div>
+            <div class="out"><p class="done" data-out="sent" tabindex="-1">Sent. You typed three words.</p></div>
+          </article>
 
-    function el(tag, cls, txt) {
-      var e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (txt != null) e.textContent = txt;
-      return e;
-    }
+          <article class="view mail" data-view="a" tabindex="-1" aria-label="Email from Helen Park">
+            <button type="button" class="back js-only" data-back>Inbox</button>
+            <div class="msg"><p class="from"><b>Helen Park</b><span class="mono">11:44 PM</span></p><p>We're thinking of selling in the spring. Where do we start?</p></div>
+            <div class="reply">
+              <p class="from step"><b>Your reply</b></p>
+              <p class="step">Hi Helen, you're early, and that helps.</p>
+              <p class="step">Make two lists: what to fix, and what to leave alone.</p>
+              <p class="step">What's the address, and when would you like to move?</p>
+            </div>
+            <div class="out">
+              <p class="done" data-out="auto" tabindex="-1">Answered. You were asleep.</p>
+              <div class="js-only" data-out="draft"><button type="button" class="btn wide" data-send="a">Send</button><p class="fine">Nothing goes to Helen until you press Send.</p></div>
+              <p class="done js-only" data-out="sent" tabindex="-1">Sent to Helen.</p>
+            </div>
+          </article>
 
-    var body = document.getElementById("feedBody");
-    var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var sc = 0, step = 0, timer = null, typeTimer = null;
+          <article class="view mail" data-view="c" tabindex="-1" aria-label="Email from Sarah Okafor">
+            <button type="button" class="back js-only" data-back>Inbox</button>
+            <div class="msg"><p class="from"><b>Sarah Okafor</b><span class="mono">11:41 PM</span></p><p>We want to make an offer on 12&nbsp;Oak.</p></div>
+            <div class="text" data-text="c">
+              <p class="from"><b>Text from GetKlosed</b><span>now</span></p>
+              <p><b>Hot lead: Sarah Okafor.</b> A reply we wrote for you, not sent:</p>
+              <div class="quote">
+                <p>Hi Sarah, great news.</p>
+                <p>What's the best number for you, and when can you talk tomorrow?</p>
+                <p>If you have a mortgage pre-approval, send it over with your answer.</p>
+              </div>
+              <div class="out">
+                <div class="js-only" data-out="asked"><button type="button" class="btn wide" data-send="c">Send this as my reply</button><p class="fine">Nothing goes to Sarah until you press it.</p></div>
+                <p class="done" data-out="sent" tabindex="-1">Sent by you. Hot leads always are.</p>
+              </div>
+            </div>
+          </article>
+        </div>
 
-    function scrollBottom() { body.scrollTop = body.scrollHeight; }
+        <button type="button" class="switch js-only" id="auto" role="switch" aria-checked="true"><span>Automatic replies: <b id="autoword">on</b></span><i aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+  <a class="go js-only" href="#offer" data-go="1"><span class="go-skip">Skip ahead</span><span class="go-next">Next: they signed</span></a>
+</section>
 
-    function typeInto(node, text, onDone) {
-      if (prefersReduced) { node.textContent = text; scrollBottom(); timer = setTimeout(onDone, 700); return; }
-      var i = 0;
-      typeTimer = setInterval(function () {
-        i += 1;
-        node.textContent = text.slice(0, i);
-        if (i < text.length) { node.appendChild(el("span", "cur")); }
-        scrollBottom();
-        if (i >= text.length) { clearInterval(typeTimer); typeTimer = null; timer = setTimeout(onDone, 850); }
-      }, 16);
-    }
+<!-- 2. The offer -->
+<section class="scene s2" id="offer" data-scene="2" aria-labelledby="h2">
+  <div class="say"><h2 id="h2"><span class="sr">Scene 2 of 5. </span>They signed. <br />The deal opens&nbsp;itself.</h2></div>
 
-    function buildEvent(ev, scn, active, onDone) {
-      var wrap = el("div", "ev");
-      if (ev.type === "time") {
-        wrap.className = "ev ev-time";
-        wrap.appendChild(el("span", "tdot"));
-        wrap.appendChild(el("span", "tstamp", ev.time));
-        wrap.appendChild(el("span", "ttag", ev.tag));
-      } else if (ev.type === "in") {
-        wrap.className = "ev ev-in";
-        var av = el("span", "av", scn.initials);
-        av.style.background = scn.color;
-        wrap.appendChild(av);
-        wrap.appendChild(el("div", "bub bub-in", ev.text));
-      } else if (ev.type === "draft") {
-        wrap.className = "ev ev-ai";
-        var tag = el("div", "ai-tag");
-        tag.innerHTML = feedMark("#fff", "#8B5CF6", 14);
-        tag.appendChild(el("span", null, "GetKlosed drafted a reply"));
-        wrap.appendChild(tag);
-        var bub = el("div", "bub bub-ai");
-        wrap.appendChild(bub);
-        if (active) { typeInto(bub, ev.text, onDone); } else { bub.textContent = ev.text; }
-      } else if (ev.type === "status") {
-        wrap.className = "ev ev-status";
-        var chk = el("span", "chk");
-        chk.innerHTML = CHECK;
-        wrap.appendChild(chk);
-        wrap.appendChild(document.createTextNode(ev.text));
-      } else if (ev.type === "klosed") {
-        wrap.className = "ev ev-klosed";
-        var ks = el("span", "kstamp");
-        ks.innerHTML = feedMark("#fff", "#0a0a0a", 17);
-        wrap.appendChild(ks);
-        var kt = el("div", "ktext");
-        kt.appendChild(el("b", null, ev.text));
-        kt.appendChild(el("span", null, ev.sub));
-        wrap.appendChild(kt);
-        wrap.appendChild(el("span", "klabel", "KLOSED"));
-      }
-      return wrap;
-    }
+  <div class="desk" data-ui>
+    <div class="letter">
+      <p class="from"><b>Marcus Bell, buyers' agent</b><span class="mono">12:20 AM</span></p>
+      <p class="subject">Signed offer, 45 Maple Ave</p>
+      <p>Both sides have signed. The offer is attached.</p>
+    </div>
+    <div class="paper-spot" id="spot">
+      <div class="paper" id="paper" tabindex="-1">
+        <svg class="clip" viewBox="0 0 30 76" aria-hidden="true"><g id="clip"><path d="M8 22v36a7 7 0 0 0 14 0V14a10 10 0 0 0-20 0v42" fill="none" stroke="#8E8AA3" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22v36a7 7 0 0 0 14 0V14" fill="none" stroke="#D5D2E2" stroke-width=".9" stroke-linecap="round"/></g></svg>
+        <p class="p-title">Offer to Buy</p>
+        <dl class="p-head">
+          <div><dt>Property</dt><dd>45 Maple Avenue</dd></div>
+          <div><dt>Price</dt><dd>$912,000</dd></div>
+          <div><dt>Status</dt><dd><mark data-w="accepted">Accepted March 2</mark></dd></div>
+        </dl>
+        <ol class="p-body">
+          <li>The buyers will pay a deposit of <mark data-w="deposit">$45,000 by March 3</mark>, held in trust until the sale closes.</li>
+          <li>This offer is <mark data-w="conditions">conditional on financing until March 9</mark>. The buyers may waive this in writing.</li>
+          <li>The sale <mark data-w="closing">closes on April 30</mark>, when the buyers get the keys.</li>
+        </ol>
+        <div class="p-sign">
+          <div><svg viewBox="0 0 150 46" aria-hidden="true"><path d="M6 14c10-4 26-7 38-6M25 9c-2 12-6 22-9 29 7-10 13-15 17-13 3 2-4 10 0 11 5 1 9-12 14-11 3 1-3 10 1 11 5 0 8-10 12-14m22-14c-5 10-9 22-8 28 6-2 10-8 14-14-2 6-3 13 1 13 5 0 8-8 11-13-1 5-2 12 2 12 5-1 7-7 10-11 5-3 9 0 7 5s-7 6-8 2c4 6 16 5 28-6"/></svg><span>T. and L. Whitford, buyers</span></div>
+          <div><svg viewBox="0 0 150 46" aria-hidden="true"><path d="M12 40C18 26 25 12 33 6c10-4 14 6 4 12-5 3-10 4-14 4 7 4 12 12 22 15M68 12c-12-3-20 8-20 16 1 9 13 9 21 1m4-6c-5 0-9 6-7 10 3 4 9-3 11-9-1 5-2 10 2 10 5-1 7-9 11-11 2 4 4 9 0 11 6 1 9-6 12-16 1-4 3-8 4-11-3 11-7 23-3 26 6 1 12-7 34-13"/></svg><span>R. Castellan, seller</span></div>
+        </div>
+        <p class="p-foot"><span></span><span class="p-init" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M6 7c6-3 12-3 17-3M14 5c-1 6-3 11-5 15m12-9c-1 4-2 8 1 8 4 0 5-5 8-9-1 4-1 8 3 8"/></svg></span></p>
+      </div>
+      <button type="button" class="attach js-only" id="attach"><span class="cue">Tap to open the offer</span></button>
+    </div>
+  </div>
 
-    function appendEvent(scn, i, active) {
-      var node = buildEvent(scn.events[i], scn, active, onDraftDone);
-      body.appendChild(node);
-      scrollBottom();
-    }
+  <div class="land" data-ui>
+    <div class="deal" id="deal2">
+      <div class="deal-in">
+        <p class="deal-head"><b>45 Maple Ave</b><span class="st ok">Deal open</span></p>
+        <ol class="line" id="line2">
+          <li data-stop="accepted" class="ok"><i></i><b>Accepted</b><span class="mono">Mar 2</span></li>
+          <li data-stop="deposit"><i></i><b>Deposit</b><span class="mono">Mar 3</span><small class="mono">$45,000</small></li>
+          <li data-stop="conditions"><i></i><b>Conditions</b><span class="mono">Mar 9</span><small>Financing</small></li>
+          <li data-stop="firm"><i></i><b>Firm</b><small>Once waived</small></li>
+          <li data-stop="closing"><i></i><b>Closing</b><span class="mono">Apr 30</span></li>
+        </ol>
+        <p class="deal-note">The offer is filed in your Google Drive.</p>
+      </div>
+    </div>
+    <div class="itself" id="itself">
+      <p>No forwarding. GetKlosed spotted it in your inbox.</p>
+      <p class="quiet">Rather forward offers yourself? This can be switched off.</p>
+    </div>
+  </div>
+  <a class="go js-only" href="#days" data-go="2"><span class="go-skip">Skip ahead</span><span class="go-next">Next: the days go by</span></a>
+</section>
 
-    function nextScenario() {
-      mountScenario((sc + 1) % SCENARIOS.length, 0);
-    }
+<!-- 3. The catch -->
+<section class="scene s3" id="days" data-scene="3" aria-labelledby="h3">
+  <div class="flick" aria-hidden="true"></div>
+  <div class="say"><h2 id="h3"><span class="sr">Scene 3 of 5. </span>Tear off the days.</h2></div>
 
-    function afterEvent() {
-      var scn = SCENARIOS[sc];
-      if (step >= scn.events.length - 1) {
-        timer = setTimeout(nextScenario, scn.events[step].hold || 3000);
-      } else {
-        timer = setTimeout(function () { showStep(step + 1); }, scn.events[step].hold || 1000);
-      }
-    }
+  <div class="tear" data-ui>
+    <button type="button" class="cal js-only" id="cal"><span class="cal-pad" aria-hidden="true"></span><span class="cal-page" id="page"><span class="cal-mon">March</span><span class="cal-num mono" id="num">2</span><span class="cal-day" id="wday">Tuesday</span></span><span class="sr">Next day</span></button>
+    <p class="tear-hint js-only" id="tearhint">Tap to tear one off</p>
+  </div>
 
-    function onDraftDone() {
-      var scn = SCENARIOS[sc];
-      if (step >= scn.events.length - 1) { timer = setTimeout(nextScenario, 3000); }
-      else { showStep(step + 1); }
-    }
+  <div class="deal wideline" id="deal3" data-ui>
+    <div class="deal-in">
+      <p class="deal-head"><b>45 Maple Ave</b><span class="st ok" id="st3">On track</span></p>
+      <ol class="line full" id="line3">
+        <li data-stop="accepted" class="ok"><i></i><b>Accepted</b><span class="mono">Mar 2</span></li>
+        <li data-stop="deposit" class="ok"><i></i><b>Deposit</b><span class="mono">Mar 3</span></li>
+        <li data-stop="conditions" class="ok"><i></i><b>Conditions</b><span class="mono">Waived</span></li>
+        <li data-stop="firm" class="ok"><i></i><b>Firm</b><span class="mono">Mar 8</span></li>
+        <li data-stop="closing"><i></i><b>Closing</b><span class="mono">Apr 30</span></li>
+      </ol>
+      <p class="deal-note" id="note3">The financing waiver is in. 45 Maple is firm.</p>
+    </div>
+  </div>
 
-    function showStep(i) {
-      step = i;
-      var scn = SCENARIOS[sc];
-      appendEvent(scn, i, true);
-      if (scn.events[i].type !== "draft") { afterEvent(); }
-      // draft events advance via onDraftDone()
-    }
+  <div class="week" id="week" data-ui>
+    <svg class="clip" viewBox="0 0 30 76" aria-hidden="true"><use href="#clip"/></svg>
+    <div class="week-head">
+      <p class="p-title">This week's content is ready.</p>
+      <p>2 reel scripts and a blog post</p>
+    </div>
+    <p class="script"><span>Thinking of selling this spring? </span><span>Start with two lists. </span><span>First, what to fix. </span><span>Then, what to leave alone.</span></p>
+    <p class="promise">Written the way you talk. Nothing posts until you approve.</p>
+  </div>
 
-    function mountScenario(idx, seed) {
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
-      sc = idx;
-      body.innerHTML = "";
-      body.appendChild(el("div", "feed-spine"));
-      var scn = SCENARIOS[sc];
-      for (var i = 0; i < seed; i++) { appendEvent(scn, i, false); }
-      showStep(seed);
-    }
+  <div class="table low" data-ui>
+    <div class="phone" id="phone3">
+      <div class="screen dark">
+        <div class="status" aria-hidden="true"><time data-clock="3">Mon Mar 8</time><span class="batt"><i></i></span></div>
+        <div class="stack">
+          <p class="lock js-only mono" id="lock" aria-hidden="true">Tue Mar 2</p>
+          <div class="text" data-c="buzz" tabindex="-1">
+            <p class="from"><b>Text from GetKlosed</b><span>now</span></p>
+            <p>45 Maple: financing condition due tomorrow. Nothing on file yet.</p>
+            <button type="button" class="btn wide js-only" id="chase">Chase them</button>
+          </div>
+          <div class="draft" data-c="draft" tabindex="-1">
+            <p class="kv"><span>To</span><b>Marcus Bell, buyers' agent</b></p>
+            <p class="kv"><span>Subject</span><b>Financing waiver, 45 Maple Ave</b></p>
+            <p>Hi Marcus, our file for 45 Maple doesn't show the financing waiver yet, and it's due tomorrow. Could you send it over when you have a moment?</p>
+            <p class="fine">Plus your sign-off and signature.</p>
+            <div class="js-only" id="approvebox"><button type="button" class="btn wide" id="approve">Approve and send</button><p class="fine">Nothing sends until you approve.</p></div>
+          </div>
+          <p class="done" data-c="sent" tabindex="-1">Sent from your Gmail.</p>
+          <div class="msg slip" data-c="done" tabindex="-1">
+            <p class="from"><b>Marcus Bell</b><span>replied</span></p>
+            <p>Here you go, signed by both buyers.</p>
+            <p class="slip-doc" id="waiver"><svg viewBox="0 0 150 46" aria-hidden="true"><path d="M6 14c10-4 26-7 38-6M25 9c-2 12-6 22-9 29 7-10 13-15 17-13 3 2-4 10 0 11 5 1 9-12 14-11 3 1-3 10 1 11 5 0 8-10 12-14"/></svg>Financing waiver</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a class="go js-only" href="#ask" data-go="3"><span class="go-skip">Skip ahead</span><span class="go-next">Next: almost morning</span></a>
+</section>
 
-    // first scenario starts mid-stream so there's instant context (matches the original seed)
-    mountScenario(0, 2);
+<!-- the sun comes up -->
+<div class="dawn" id="dawn" aria-hidden="true">
+  <svg viewBox="0 60 1600 270" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="mist" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="330"><stop stop-color="#3A3168"/><stop offset=".62" stop-color="#4C4179"/><stop offset="1" stop-color="#8B7CAE"/></linearGradient></defs>
+    <path d="M60 330V120h46V330zM118 330V154h34V330zM420 330V98h40V330zM470 330V140h56V330zM842 330V124h38V330zM890 330V86h60V330zM960 330V144h34V330zM1290 330V110h52V330zM1352 330V134h36V330z" fill="#A997C4" opacity=".55"/>
+    <g fill="none" stroke="#4C4179"><path d="M808 330V118M790 132h36M794 146h28" stroke-width="5"/><path d="M-10 118Q400 176 792 130M826 130Q1220 180 1610 112" stroke-width="1.6"/></g>
+    <g id="street"><g class="walls"><path d="M15 184L66.0 122L117 184h-5V330H20V184z"/><path d="M90 136.5h13v40.6h-13z"/><path d="M111 184L162.0 122L213 184h-5V330H116V184z"/><path d="M247 330V260h6V330z"/><path d="M250 188.6c37.8 0 46.2 33.6 42 50.4c21.0 37.8 -16.8 63.0 -42 54.6c-29.4 12.6 -63.0 -16.8 -42 -54.6c-8.4 -29.4 8.4 -50.4 42 -50.4z"/><path d="M292 198L322 154H468L498 198h-8V330H300V198z"/><path d="M386.0 136h18v22h-18z"/><path d="M294 268h202v7h-202z"/><path d="M515 158L572.0 88L629 158h-5V330H520V158z"/><path d="M602 104.5h13v46.2h-13z"/><path d="M640 330V238H790V330z"/><path d="M632 238h166v-8H632z"/><path d="M823 330V234h6V330z"/><path d="M826 149.0c45.0 0 55 40.0 50 60.0c25.0 45.0 -20.0 75.0 -50 65.0c-35.0 15.0 -75.0 -20.0 -50 -65.0c-10.0 -35.0 10.0 -60.0 50 -60.0z"/><path d="M872 204L902 154H1034L1064 204h-8V330H880V204z"/><path d="M959.0 136h18v22h-18z"/><path d="M874 268h188v7h-188z"/><path d="M1073 174L1123.0 110L1173 174h-5V330H1078V174z"/><path d="M1146 125.0h13v42.0h-13z"/><path d="M1167 174L1217.0 110L1267 174h-5V330H1172V174z"/><path d="M1295 330V270h6V330z"/><path d="M1298 205.4c34.2 0 41.8 30.4 38 45.6c19.0 34.2 -15.2 57.0 -38 49.4c-26.6 11.4 -57.0 -15.2 -38 -49.4c-7.6 -26.6 7.6 -45.6 38 -45.6z"/><path d="M1330 330V242l84 -46 84 46V330z"/><path d="M1318 246l96 -54 96 54v-10l-96 -54 -96 54z"/><path d="M1511 184L1564.0 122L1617 184h-5V330H1516V184z"/><path d="M1590 136.5h13v40.6h-13z"/></g><path class="dim" d="M36 200h20v32h-20zM36 256h20v32h-20zM74 256h20v32h-20zM132 200h20v32h-20zM170 200h20v32h-20zM132 256h20v32h-20zM170 256h20v32h-20zM318 216h24v30h-24zM362 216h24v30h-24zM450 216h24v30h-24zM322 284h20v46h-20zM442 284h20v46h-20zM396 286h36v28h-36zM580 172h24v34h-24zM538 226h24v34h-24zM538 280h24v34h-24zM580 280h24v34h-24zM656 254h30v26h-30zM702 254h30v26h-30zM748 254h30v26h-30zM752 286h20v44h-20zM940 222h22v28h-22zM980 222h22v28h-22zM1020 222h22v28h-22zM904 286h34v28h-34zM1094 192h20v34h-20zM1132 192h20v34h-20zM1132 250h20v34h-20zM1188 192h20v34h-20zM1226 192h20v34h-20zM1188 250h20v34h-20zM1226 250h20v34h-20zM1354 262h28v28h-28zM1442 262h28v28h-28zM1532 200h20v32h-20zM1570 200h20v32h-20zM1532 256h20v32h-20zM1570 256h20v32h-20z"/><path class="up" d="M74 200h20v32h-20zM406 216h24v30h-24zM356 286h36v28h-36zM900 222h22v28h-22zM580 226h24v34h-24zM1000 284h20v46h-20zM1094 250h20v34h-20zM1398 262h28v28h-28z"/><path fill="#FFD978" d="M538 172h24v34h-24z"/></g>
+  </svg>
+</div>
 
-    // robust entrance: drop the pre-animation offset shortly after load
-    setTimeout(function () { document.body.classList.remove("preanim"); }, 60);
-  })();
-  </script>
+<!-- 4. Ask it -->
+<section class="scene s4" id="ask" data-scene="4" aria-labelledby="h4">
+  <div class="say">
+    <h2 id="h4"><span class="sr">Scene 4 of 5. </span>Text it what you need.</h2>
+  </div>
+  <div class="table" data-ui>
+    <div class="phone pale" id="phone4">
+      <div class="screen light">
+        <div class="status" aria-hidden="true"><time data-clock="4">5:48 AM</time><span class="batt"><i></i></span></div>
+        <p class="thread-to">GetKlosed</p>
+        <div class="thread" id="thread" role="log" aria-label="Text conversation">
+          <div class="turn past on said"><p class="then mono">11:47 PM</p><p class="it">Devon Reid just asked: "Is 20 Pine still available?" Reply with the answer and we'll send a polished email back.</p><p class="me" id="pastanswer">Yes, offers Tuesday</p></div>
+          <div class="turn" data-turn="due"><p class="me">What's due this week?</p><p class="it" data-due="open">Tue Mar 9: 45 Maple, financing condition. Nothing on file yet.</p><p class="it" data-due="firm">Nothing due this week.<br />45 Maple is firm. Closing is Apr 30.</p></div>
+          <div class="turn" data-turn="note"><p class="me">Note for Sarah: prefers mornings</p><p class="it">Note saved for Sarah Okafor.</p></div>
+          <div class="turn" data-turn="submit"><p class="me">Submit 45 Maple</p>
+            <div class="it pack"><p>Ready to submit to your deals team.</p>
+              <ul class="papers"><li>Signed offer</li><li>Deposit receipt</li><li data-waiver>Financing waiver</li></ul>
+              <p data-missing class="js-only">Still outstanding: financing waiver.</p>
+              <div class="js-only" id="okbox"><button type="button" class="btn wide" id="oksubmit">Approve and send</button><p class="fine">Nothing sends until you approve.</p></div>
+              <p class="done" id="submitted" tabindex="-1">Sent to your deals team.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="asks js-only" role="group" aria-label="Pick a text to send">
+  <button type="button" data-ask="due">What's due this week?</button>
+  <button type="button" data-ask="note">Note for Sarah: prefers mornings</button>
+  <button type="button" data-ask="submit">Submit 45 Maple</button>
+</div>
+  <a class="go js-only" href="#morning" data-go="4"><span class="go-skip">Skip ahead</span><span class="go-next">Next: your morning</span></a>
+</section>
+
+<!-- 5. 7:00 AM -->
+<section class="scene s5" id="morning" data-scene="5" aria-labelledby="h5">
+  <div class="say"><h2 id="h5" tabindex="-1"><span class="sr">Scene 5 of 5. </span>Good morning. Here's your night.</h2></div>
+  <p class="skipped js-only" id="skipped">You skipped ahead, so this is how it would have gone.</p>
+  <div class="dash" id="dash" data-ui>
+    <div class="tabs js-only" role="tablist" aria-label="Your dashboard">
+      <button type="button" role="tab" id="tab-today" aria-controls="today" aria-selected="true">Today</button>
+      <button type="button" role="tab" id="tab-deals" aria-controls="deals" aria-selected="false" tabindex="-1">Deals</button>
+      <button type="button" role="tab" id="tab-leads" aria-controls="leads" aria-selected="false" tabindex="-1">Leads</button>
+    </div>
+
+    <div class="panel" id="today" role="tabpanel" aria-label="Today" tabindex="-1">
+      <p class="stamp">Updated 7:00 AM</p>
+      <p class="headline" id="lead">Nothing needs you today.</p>
+      <div class="cols"><div>
+      <div class="head"><h3>Deals</h3><button type="button" class="more js-only" data-tab="deals">Open deal</button></div>
+      <div class="home-deal">
+      <h4>45 Maple Ave</h4>
+      <p class="cap">Seller · closes Apr 30</p>
+      <ol class="stops">
+      <li class="in"><i></i><b>Accepted</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Deposit</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Conditions</b><span class="sr">: done</span></li>
+      <li class="in"><i></i><b>Firm</b><span class="sr">: done</span></li>
+      <li class="now"><i></i><b>Closing</b><span class="sr">: in progress</span></li></ol>
+      <p class="state ok">On track.</p></div>
+      <div class="wash"><h3>While you slept</h3>
+      <ol id="brief">
+      <li><time>11:49 PM</time><p>Told Devon Reid that 20 Pine takes offers Tuesday.</p></li>
+      <li><time>11:54 PM</time><p>Answered Helen Park about selling in the spring.</p></li>
+      <li><time>11:56 PM</time><p>You replied to Sarah Okafor, who wants to offer on 12 Oak.</p></li>
+      <li><time>12:21 AM</time><p>Opened 45 Maple from the signed offer in your inbox. Closing Apr 30.</p></li>
+      <li><time>Sun Mar 7</time><p>Wrote 2 reel scripts and a blog post for the week. They're in your email.</p></li>
+      <li><time>Mon Mar 8</time><p>Chased the financing waiver. It's in, and 45 Maple is firm.</p></li>
+      <li><time>5:49 AM</time><p>Checked what's due this week.</p></li>
+      <li><time>5:50 AM</time><p>Saved your note: Sarah prefers mornings.</p></li>
+      <li><time>5:52 AM</time><p>Submitted 45 Maple to your deals team.</p></li></ol></div></div><div>
+      <div class="head"><h3>Leads</h3><button type="button" class="more js-only" data-tab="leads">All 3</button></div>
+      <ul class="counts" id="counts">
+      <li><b>Hot</b><span>Sarah O.</span><strong class="mono">1</strong></li>
+      <li><b>Waiting on their reply</b><span>Devon R., Helen P.</span><strong class="mono">2</strong></li></ul></div></div>
+    </div>
+    <div class="panel js-only" id="deals" role="tabpanel" aria-label="Deals" tabindex="-1" hidden></div>
+    <div class="panel js-only" id="leads" role="tabpanel" aria-label="Leads" tabindex="-1" hidden>
+      <button type="button" class="switch" id="auto5" role="switch" aria-checked="true"><span>Automatic replies: <b id="autoword5">on</b><small id="autohelp">New leads get a reply without you.</small></span><i aria-hidden="true"></i></button>
+      <ul id="leadlist"></ul>
+    </div>
+
+    <div class="askbar js-only" id="askbar">
+      <div class="chips" id="chips" role="group" aria-label="Pick something to ask for"></div>
+      <div class="askbox" id="askbox" aria-hidden="true"><span>Ask your assistant to do something</span><i><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></i></div>
+      <p class="same" id="same">The same assistant you just texted.</p>
+    </div>
+
+    <div class="sheet-wrap js-only" id="sheet" hidden>
+      <div class="sheet" role="dialog" aria-labelledby="sheet-title">
+        <div class="sheet-head"><h3 id="sheet-title" tabindex="-1">Your assistant</h3><button type="button" class="sheet-close" id="sheet-close"><span class="sr">Close</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button></div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+  </div>
+  <div class="end">
+    <p class="what">GetKlosed is an assistant for real estate agents that works from your Gmail.</p>
+    <ul class="does">
+      <li>Answers your leads in minutes, day or night.</li>
+      <li>Keeps every deal on track, from accepted offer to closing.</li>
+      <li>Tells you each morning what needs you.</li>
+    </ul>
+    <p class="act"><a class="btn big" href="https://calendar.app.google/US1M3JXenX6YSELFA" target="_blank" rel="noopener">Book a demo<span class="sr"> (opens in a new tab)</span></a><a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a></p>
+  </div>
+</section>
+
+<!-- what is not built yet, kept well apart from what is -->
+<section class="soon" id="soon" aria-labelledby="h6">
+  <h2 id="h6">Coming soon</h2>
+  <div class="rail" id="rail" tabindex="0" role="group" aria-label="Five things coming soon"><ul class="next">
+    <li>
+      <svg class="stage" data-stage="review" viewBox="20 0 246 216" aria-hidden="true"><g transform="rotate(-2 130 108)"><path class="edge" d="M24 26h212v176H24z"/><path class="sheet-p" d="M24 22h212v176H24z"/><path class="rule" d="M24 84h212M24 108h212M24 132h212M24 156h212"/><g class="ink"><path class="mark-p" d="M37 38h111v18H36z"/><text class="type mono" x="40" y="51">Closed April 30</text><text class="pen a" x="40" y="80">To R. Castellan</text><text class="pen b" x="40" y="104">Would you review me</text><text class="pen c" x="40" y="128">on Google?</text><path class="stroke b" d="M139 109c30-2 60-1 88 0"/><path class="stroke c" d="M41 134c24-3 50-2 78-1"/><text class="pen d" x="40" y="152">Know anyone buying</text><text class="pen e" x="40" y="176">or selling?</text><path class="box-p" d="M158 166h15v15h-15z"/><text class="type b" x="180" y="179">Asked</text><path class="tick f" d="M155 171c4 3 6 6 8 10 4-11 10-19 18-26"/></g></g><use href="#clip" transform="translate(196 -2) scale(.8)"/></svg>
+      <h3>A review ask after every closing.</h3>
+      <p>When a deal closes, your client gets a short note from you with a link to review you on Google, and one question: know anyone buying or selling?</p>
+    </li>
+    <li>
+      <svg class="stage" data-stage="ads" viewBox="11 0 246 216" aria-hidden="true"><path class="edge" d="M12 16h152v190H12z"/><path class="sheet-p" d="M12 12h152v190H12z"/><path class="crop" d="M12 26h9M26 12v9M155 26h9M150 12v9M12 188h9M26 193v9M155 188h9M150 193v9"/><path class="rule" d="M26 26h124v162H26z"/><text class="head" x="36" y="52">Selling</text><text class="head" x="36" y="74">in your</text><text class="head" x="36" y="96">area?</text><path class="bar-p" d="M36 108h104"/><text class="type b" x="36" y="126">Jordan Ellis</text><text class="type s" x="36" y="141">Example Realty,</text><text class="type s" x="36" y="155">Brokerage</text><g class="ink"><g transform="translate(-4 71) rotate(-6 92 108)"><g class="stamped"><rect x="34" y="90" width="118" height="33" rx="5"/><text x="93" y="113" text-anchor="middle">APPROVED</text><path class="specks" d="M40 93l5 1M61 121l7-1M96 90l4 1M121 118l8 1M150 96l3 4M80 104l3 2M108 111l3 1M52 108l2 3M137 107l2 3"/></g></g><g class="slip-p g"><path class="edge" d="M150 85h106v48H150z"/><path class="sheet-p" d="M150 82h106v48H150z"/><text class="type mono" x="159" y="97">9:14 PM</text><text class="type b" x="159" y="111">Nina Walsh</text><text class="type s" x="159" y="124">tapped your ad</text></g><g class="slip-p h"><path class="edge" d="M158 145h98v44h-98z"/><path class="sheet-p" d="M158 142h98v44h-98z"/><text class="type mono" x="167" y="157">9:17 PM</text><text class="type b" x="167" y="176">Reply sent</text><g class="post-p"><path class="sheet-p" d="M225 147h24v16h-24z"/><path class="line-p" d="M225 147h24v16h-24zM225 148l12 9 12-9"/></g></g></g><g transform="translate(-4 71) rotate(-6 92 108)"><g class="stamper"><rect x="26" y="86" width="134" height="42" rx="7" fill="#2B2456"/><rect x="26" y="86" width="134" height="42" rx="7" fill="none" stroke="#5A5482" stroke-width="2"/><rect x="62" y="91" width="62" height="32" rx="16" fill="#C9A06C"/><path d="M74 101c12-3 26-3 38 0M72 108c14-3 28-3 42 0M76 115c12-2 22-2 34 0" fill="none" stroke="#9C7443" stroke-width="1.4" stroke-linecap="round"/></g></g></svg>
+      <h3>Ads, with the follow-up built in.</h3>
+      <p>We write and run ads in your area, you approve each one, and everyone who responds hears back in minutes.</p>
+    </li>
+    <li>
+      <svg class="stage" data-stage="calls" viewBox="23 0 246 216" aria-hidden="true"><path class="edge" d="M28 28h204v176H28zM26 24h204v176H26z"/><path class="sheet-p" d="M24 18h204v178H24z"/><path class="band" d="M24 18h204v42H24z"/><text class="head w" x="126" y="46" text-anchor="middle">While you were out</text><text class="type s" x="40" y="82">Message</text><path class="rule" d="M40 110h172M40 138h172M40 166h172"/><g class="ink"><text class="pen big a" x="42" y="106">Priya called. Wants</text><text class="pen big b2" x="42" y="134">to see 45 Maple</text><text class="pen big d" x="42" y="162">on Saturday.</text></g><g transform="translate(168 168)"><g class="biro"><path d="M0 0 12-4 4-12z" fill="#C9C1DA"/><path d="M12-4 4-12 66-74l8 8z" fill="#23307A"/><path d="M66-74l8 8 5-5a5.6 5.6 0 0 0-8-8z" fill="#17142B"/><path d="M44-44 62-62" stroke="#C9C1DA" stroke-width="2.4" stroke-linecap="round"/></g></g></svg>
+      <h3>A phone line for when you're in a showing.</h3>
+      <p>Calls you can't pick up get answered, and you get a text with who called and what they want.</p>
+    </li>
+    <li>
+      <svg class="stage" data-stage="charts" viewBox="15 0 246 216" aria-hidden="true"><g transform="rotate(1.2 130 108)"><path class="edge" d="M18 18h224v190H18z"/><path class="sheet-p" d="M18 14h224v190H18z"/><path class="grid-p" d="M18 24h224M18 34h224M18 44h224M18 54h224M18 64h224M18 74h224M18 84h224M18 94h224M18 104h224M18 114h224M18 124h224M18 134h224M18 144h224M18 154h224M18 164h224M18 174h224M18 184h224M18 194h224M28 14v190M38 14v190M48 14v190M58 14v190M68 14v190M78 14v190M88 14v190M98 14v190M108 14v190M118 14v190M128 14v190M138 14v190M148 14v190M158 14v190M168 14v190M178 14v190M188 14v190M198 14v190M208 14v190M218 14v190M228 14v190M238 14v190"/><g class="ink"><text class="pen a sold" x="30" y="40">Sold prices in your area</text><path class="hl h1" d="M39 154V117l20-2V154z"/><path class="hl h2" d="M70 154V105l20-2V154z"/><path class="hl h3" d="M101 154V110l20-2V154z"/><path class="hl h4" d="M132 154V89l20-2V154z"/><path class="hl h5" d="M163 154V75l20-2V154z"/><path class="hl h6" d="M194 154V57l20-2V154z"/><path class="line-p o1" pathLength="1" d="M40 154c.6-12 -.6-25 0-38c6-.8 13 .6 19-.4c-.5 12 .7 25 .2 38"/><path class="line-p o2" pathLength="1" d="M71 154c.6-16 -.6-33 0-50c6-.8 13 .6 19-.4c-.5 16 .7 33 .2 50"/><path class="line-p o3" pathLength="1" d="M102 154c.6-15 -.6-30 0-45c6-.8 13 .6 19-.4c-.5 15 .7 30 .2 45"/><path class="line-p o4" pathLength="1" d="M133 154c.6-22 -.6-44 0-66c6-.8 13 .6 19-.4c-.5 22 .7 44 .2 66"/><path class="line-p o5" pathLength="1" d="M164 154c.6-26 -.6-53 0-80c6-.8 13 .6 19-.4c-.5 26 .7 53 .2 80"/><path class="line-p o6" pathLength="1" d="M195 154c.6-32 -.6-65 0-98c6-.8 13 .6 19-.4c-.5 32 .7 65 .2 98"/><path class="line-p" d="M31 154.5c60-1 130 .8 196-.4"/><text class="pen e" x="32" y="178">Jordan Ellis</text><text class="pen sm f2" x="32" y="195">Example Realty, Brokerage</text></g></g></svg>
+      <h3>Market charts and CMAs in your colours.</h3>
+      <p>Real local numbers turned into charts and home value reports, with your name and brokerage on them, ready to send or post.</p>
+    </li>
+    <li>
+      <svg class="stage" data-stage="reels" viewBox="8 0 246 216" aria-hidden="true"><g class="ink"><rect class="case" x="19" y="2" width="98" height="207" rx="13" fill="#17142B"/><g transform="translate(24 8)"><g class="photo ph1"><g class="rim"><path class="edge" d="M-7-5h102v92H-7z"/><path class="sheet-p" d="M-7-8h102v92H-7z"/><path class="tape" d="M28-16l34 3-1 11-34-3z"/></g><path d="M0 0h88v65H0z" fill="#FBF3E0"/><g class="sketch"><path class="tint" d="M34 14h20v41H34z"/><path d="M0 60h88M26 60V9h36v51M33 60V14h22v46M50 38h.6M38 20h12v11H38zM22 60v5M66 60v5M22 60h44M6 0v60M80 0v60M71 22v7M68 29h6l-1.4-7h-3.2zM8 60c-1-6 1-9 5-9s6 3 5 9M13 51c-1-6-5-8-7-8M13 51c0-7 3-10 6-11M13 51c-1-7-1-11 0-14"/></g><path class="line-p thin" d="M0 0h88v65H0z"/></g></g><g transform="translate(24 73)"><g class="photo ph2"><g class="rim"><path class="edge" d="M-7-5h102v92H-7z"/><path class="sheet-p" d="M-7-8h102v92H-7z"/><path class="tape" d="M28-16l34 3-1 11-34-3z"/></g><path d="M0 0h88v65H0z" fill="#F3EEFB"/><g class="sketch"><path class="tint" d="M24 19a8 7 0 0 1 16 0zM50 19a8 7 0 0 1 16 0z"/><path d="M32 0v12M58 0v12M24 19a8 7 0 0 1 16 0zM50 19a8 7 0 0 1 16 0zM10 45h68v5H10zM15 50v15M73 50v15M15 58h58M44 50v15M36 45V34c0-6 9-6 9 0v2M56 45c-1-4 0-6 6-6s7 2 6 6M58 39c0-3 2-4 4-4M0 26h14V0M88 26H76V0M0 13h14M76 13h12"/></g><path class="line-p thin" d="M0 0h88v65H0z"/></g></g><g transform="translate(24 138)"><g class="photo ph3"><g class="rim"><path class="edge" d="M-7-5h102v92H-7z"/><path class="sheet-p" d="M-7-8h102v92H-7z"/><path class="tape" d="M28-16l34 3-1 11-34-3z"/></g><path d="M0 0h88v65H0z" fill="#EFF5EC"/><g class="sketch"><path class="tint" d="M70 7a7 7 0 1 1-.1 0z"/><path d="M70 7a7 7 0 1 1-.1 0zM70 3V1M80 14h3M57 14h3M77 7l2-2M63 7l-2-2M24 44V28M24 34l5-4M14 27c-7-1-8-9-2-12 0-8 12-10 15-3 7-1 10 7 5 12-2 5-7 5-9 3-3 2-7 2-9 0zM0 44h88M0 52h88"/><path d="M5 60V40l4-4 4 4v20M20 60V40l4-4 4 4v20M35 60V40l4-4 4 4v20M50 60V40l4-4 4 4v20M65 60V40l4-4 4 4v20M80 60V40l4-4 4 4v20" fill="#FFFDF6"/><path d="M0 60h88"/></g><path class="line-p thin" d="M0 0h88v65H0z"/></g></g><g class="over"><g transform="rotate(-3 68 186)"><path class="sheet-p" d="M28 175h80v21H28z"/><text class="pen mid d1" x="68" y="191" text-anchor="middle">Come on in</text></g></g><g class="roll"><circle cx="68" cy="105" r="16" fill="#FFFDF6" stroke="#221F33" stroke-width="1.6"/><path d="M63 97.5v15l12.5-7.5z" fill="#221F33"/></g><g class="credit"><text class="type b" x="134" y="82">Jordan Ellis</text><text class="type s" x="134" y="99">Example Realty,</text><text class="type s" x="134" y="114">Brokerage</text><g class="press"><rect x="134" y="130" width="84" height="38" rx="19" fill="#0E7C66"/><text class="type b w" x="176" y="154" text-anchor="middle">Posted</text><g class="before"><rect x="134" y="130" width="84" height="38" rx="19" fill="#7C3AED"/><text class="type b w" x="176" y="154" text-anchor="middle">Post</text></g><circle class="tap-p" cx="176" cy="149" r="22"/></g></g></g></svg>
+      <h3>Reels from your raw clips.</h3>
+      <p>Send the clips from a showing and get back a finished Reel with captions, posted to Instagram when you approve it.</p>
+    </li>
+  </ul></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="by">Built by Mohanad Mohamed, after years working inside a real estate brokerage.</p>
+  <span>&copy; 2026 Mohanad Mohamed.</span>
+  <p class="eg">This is a scripted demo. Names and deals are examples.</p>
+  <nav aria-label="Footer"><a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:mohanad@getklosed.ca">Contact</a></nav>
+</footer>
+<div class="sr" id="live" aria-live="polite"></div>
 </body>
 </html>
