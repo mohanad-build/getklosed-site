@@ -571,7 +571,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .top { height: var(--bar); }
   .js .top .strap { display: block; }
   .strap { font-size: 14px; }
-  .top .logo { min-height: 34px; }
+  .top .logo { margin: -6px 0 -7px; }
   .clockbar { margin-top: calc(var(--bar) * -1); pointer-events: none; background: none !important; }
   .who-we-are { display: none; } /* the header stays on screen here, and has all of this */
   .story { justify-content: center; gap: 28px; height: 100%; }
@@ -638,7 +638,7 @@ html:not(.js) .panel { padding-bottom: 24px; }
   .s4 .screen { min-height: 600px; }
 
   .s5 { padding: 72px var(--gutter) 100px; }
-  .soon { padding: 56px 0 60px; } .soon h2 { font-size: 40px; }
+  .soon { padding: 56px 0 44px; } .soon h2 { font-size: 40px; }
   .end { display: grid; grid-template: "what does" auto "act does" 1fr / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 72px; margin-top: 110px; }
   .what { grid-area: what; font-size: clamp(40px, 4vw, 58px); line-height: 1.06; } .does { grid-area: does; margin: 0; align-self: start; } .act { grid-area: act; margin-top: 38px; }
   .does li { padding: 24px 0; } .does li:first-child { padding-top: 4px; border: 0; }

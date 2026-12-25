@@ -101,7 +101,7 @@
     var bar = pinned(), used = false;
     signins.forEach(function (a, i) {
       var r = a.getBoundingClientRect();
-      var seen = r.width && r.top < window.innerHeight && r.bottom > (i < 2 ? bar : 0);
+      var seen = r.width && r.top + 12 < window.innerHeight && r.bottom - 12 > (i < 2 ? bar : 0); // the words, not the space around them
       a.classList.toggle('off', !!used && !!seen);
       used = used || seen;
     });
