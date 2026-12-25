@@ -109,6 +109,7 @@
     body.dataset.scene = bar;
     body.dataset.tone = bar > 3 ? 'day' : 'night';
     body.classList.toggle('over', current === 5);
+    body.classList.toggle('scrolled', $('.top').getBoundingClientRect().bottom < 8);
     if (sunrise) setClock(Math.round(960 + up * (now[4] - 960)));
     else if (current === 3) paint();
     else setClock(now[current]);
@@ -168,6 +169,8 @@
   }
   function open(key) {
     var first = !S[key];
+    var cue = $('#cue');
+    if (cue) cue.remove();
     show(key);
     focus(mail(key));
     if (!first) return;

@@ -29,10 +29,13 @@
 <a class="skip" href="#morning">Skip to the end</a>
 
 <header class="top">
-  <a href="/" class="logo" aria-label="GetKlosed home">
-    <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="5.7" r="2.8" fill="none" stroke="#fff" stroke-width="2.3"></circle><path d="M12 8.5 V20.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path><path d="M12 14.7 L17 11.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path><path d="M12 14.7 L17 18.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"></path></svg></span>
-    <span class="logo-word">Get<span class="k">Klosed</span></span>
-  </a>
+  <div class="brand-block">
+    <a href="/" class="logo" aria-label="GetKlosed home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g id="mark" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="12" cy="5.7" r="2.8" stroke-width="2.3"/><path d="M12 8.5 V20.2M12 14.7 L17 11.2M12 14.7 L17 18.2" stroke-width="2.7"/></g></svg></span>
+      <span class="logo-word">Get<span class="k">Klosed</span></span>
+    </a>
+    <p class="strap">An assistant for real estate agents</p>
+  </div>
   <nav aria-label="Main">
     <a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a>
     <a class="btn small" href="mailto:mohanad@getklosed.ca?subject=GetKlosed%20demo%20request">Book a demo</a>
@@ -40,9 +43,15 @@
 </header>
 
 <div class="clockbar js-only" role="region" aria-label="Story clock">
-  <p class="clock"><span class="sr">Story time: </span><time id="clock">11:47 PM</time></p>
-  <a class="tomorning" href="#morning">Skip to morning</a>
-  <a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a>
+  <div class="who-we-are">
+    <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark"/></svg></span>
+    <p class="strap">An assistant for real estate agents</p>
+    <a class="signin" href="https://app.getklosed.ca/agent/login">Sign in</a>
+  </div>
+  <div class="story">
+    <p class="clock"><span class="sr">Story time: </span><time id="clock">11:47 PM</time></p>
+    <a class="tomorning" href="#morning">Skip to morning</a>
+  </div>
 </div>
 
 <main>
@@ -51,7 +60,6 @@
 <section class="scene s1" id="inbox" data-scene="1" aria-labelledby="h1">
   <div class="say">
     <h1 id="h1">It's 11:47&nbsp;PM. A&nbsp;buyer just emailed you.</h1>
-    <a class="go js-only" href="#offer" data-go="1"><span class="go-skip">Skip ahead</span><span class="go-next">Next: they signed</span></a>
   </div>
 
   <div class="table" data-ui>
@@ -80,7 +88,7 @@
         <div class="views">
           <div class="view inbox js-only on" data-view="inbox" tabindex="-1">
             <h2 class="vh">Inbox <span class="mono" id="unread">3 unread</span></h2>
-            <button type="button" class="row" data-open="b"><span class="who">Devon Reid</span><span class="when mono">11:46 PM</span><span class="prev">Is 20 Pine still available?</span><span class="mark"></span></button>
+            <button type="button" class="row" data-open="b"><span class="who">Devon Reid</span><span class="when mono">11:46 PM</span><span class="prev">Is 20 Pine still available?</span><span class="cue" id="cue" aria-hidden="true">Tap an email</span><span class="mark"></span></button>
             <button type="button" class="row" data-open="a"><span class="who">Helen Park</span><span class="when mono">11:44 PM</span><span class="prev">We're thinking of selling in the spring. Where do we start?</span><span class="mark"></span></button>
             <button type="button" class="row" data-open="c"><span class="who">Sarah Okafor</span><span class="when mono">11:41 PM</span><span class="prev">We want to make an offer on 12&nbsp;Oak.</span><span class="mark"></span></button>
           </div>
@@ -143,6 +151,7 @@
       </div>
     </div>
   </div>
+  <a class="go js-only" href="#offer" data-go="1"><span class="go-skip">Skip ahead</span><span class="go-next">Next: they signed</span></a>
 </section>
 
 <!-- 2. The offer -->
@@ -262,7 +271,6 @@
 <section class="scene s4" id="ask" data-scene="4" aria-labelledby="h4">
   <div class="say">
     <h2 id="h4">Text it what you need.</h2>
-    <a class="go js-only" href="#morning" data-go="4"><span class="go-skip">Skip ahead</span><span class="go-next">Next: your morning</span></a>
   </div>
   <div class="table" data-ui>
     <div class="phone pale" id="phone4">
@@ -289,6 +297,7 @@
       </div>
     </div>
   </div>
+  <a class="go js-only" href="#morning" data-go="4"><span class="go-skip">Skip ahead</span><span class="go-next">Next: your morning</span></a>
 </section>
 
 <!-- 5. 7:00 AM -->

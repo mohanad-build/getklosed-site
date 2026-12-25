@@ -1,5 +1,5 @@
 .js .nojs, html:not(.js) .js-only { display: none !important; }
-:root { --bar: 56px; } /* what stays pinned to the top of the screen */
+:root { --bar: 72px; } /* what stays pinned to the top of the screen */
 body { overflow-x: clip; }
 h1, h2 { font-family: var(--display); font-weight: 750; letter-spacing: -0.04em; line-height: .96; text-wrap: balance; }
 h1 { font-size: clamp(44px, 12.4vw, 104px); }
@@ -20,9 +20,17 @@ body { background: #17142B; }
 .s1 .text :focus-visible, .s3 .text :focus-visible, .s2 #deal2 :focus-visible { outline-color: var(--ink); }
 
 /* ---- clock ---- */
-.clockbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; background: #17142B; color: #F5F2FF; transition: background-color .5s, color .5s; }
-.clock { font: 600 25px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.clockbar .signin { margin-left: 18px; font-size: 14px; }
+.top { height: 58px; }
+.strap { font-size: 13px; line-height: 1.3; font-weight: 500; white-space: nowrap; }
+.js .top .strap { display: none; } /* pinned in the bar right under the logo instead */
+.clockbar { position: sticky; top: 0; z-index: 20; height: var(--bar); padding: 0 var(--gutter); background: #17142B; color: #F5F2FF; transition: background-color .5s, color .5s; }
+.who-we-are { display: flex; align-items: center; height: 26px; }
+.who-we-are .logo-mark { width: 20px; height: 20px; border-radius: 6px; margin-right: -20px; transform: scale(0); transition: transform .2s, margin .2s; }
+.who-we-are .logo-mark svg { width: 13px; height: 13px; }
+.scrolled .who-we-are .logo-mark { transform: none; margin-right: 8px; }
+.story { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.clock { font: 600 22px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.clockbar .signin { margin-left: auto; font-size: 14px; }
 .tomorning { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--violet-night); text-decoration: none; }
 .tomorning:hover { text-decoration: underline; text-underline-offset: 4px; }
 [data-scene="2"] > .clockbar { background: #1C1737; }
@@ -31,7 +39,7 @@ body { background: #17142B; }
 [data-scene="5"] > .clockbar { background: #fff; }
 [data-tone="day"] .tomorning { color: var(--violet-down); }
 .over .tomorning { visibility: hidden; }
-@media (max-width: 350px) { .clockbar .clock { font-size: 21px; } .clockbar .signin { margin-left: 12px; } }
+@media (max-width: 350px) { .clockbar .clock { font-size: 20px; } .strap { font-size: 12px; } }
 
 /* ---- scenes ---- */
 .scene { position: relative; padding: 28px var(--gutter) 88px; }
@@ -79,6 +87,9 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .row .when { font-size: 12.5px; color: #B7B1D3; align-self: center; }
 .row .prev { grid-column: 1 / -1; font-size: 16px; line-height: 1.38; color: #D6D1EA; }
 .row .mark { grid-column: 1 / -1; font-size: 14px; font-weight: 600; display: none; }
+.cue { grid-column: 1 / -1; position: relative; width: fit-content; margin-top: 9px; padding: 6px 14px; border-radius: 16px; background: var(--violet); color: #fff; font-size: 14.5px; line-height: 20px; font-weight: 600; }
+.cue::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #A78BFA; opacity: 0; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { opacity: .9; } 60%, 100% { opacity: 0; transform: scale(1.22, 1.7); } }
 .row:hover, .row:active { background: #1A1730; }
 .row.read .who::before { display: none; }
 .row.read .who { font-weight: 500; }
@@ -134,10 +145,9 @@ html:not(.js) .mail + .mail { margin-top: 30px; padding-top: 26px; border-top: 1
 .s1 { padding-top: 10px; }
 @media (max-width: 999px) {
   .s1, .s4 { display: flex; flex-direction: column; }
-  .s1 .say, .s4 .say { display: contents; }
-  .s1 h1, .s4 .say h2 { margin-bottom: 26px; }
-  .s1 .table, .s4 .table { order: 1; width: 100%; }
-  .s1 .go, .s4 .go { order: 2; align-self: center; margin-top: 14px; }
+  .s1 h1 { margin-bottom: 26px; }
+  .s1 .table, .s4 .table { width: 100%; }
+  .s1 .go, .s4 .go { align-self: center; margin-top: 14px; }
   .s1 .go.ready, .s4 .go.ready { width: 100%; max-width: 400px; min-height: 58px; font-size: 18px; }
 }
 @media (max-width: 699px) {
@@ -579,9 +589,14 @@ html:not(.js) .panel { padding-bottom: 24px; }
 @media (min-width: 1000px) {
   :root { --bar: 72px; }
   .top { position: sticky; top: 0; z-index: 19; transition: background-color .5s, color .5s; }
-  .clockbar { height: 72px; margin-top: -72px; pointer-events: none; background: none !important; justify-content: center; gap: 28px; }
-  .clockbar > * { pointer-events: auto; margin-left: 0; }
-  .clockbar .signin { display: none; } /* the header stays on screen here, and has its own */
+  .top { height: var(--bar); }
+  .js .top .strap { display: block; }
+  .strap { font-size: 14px; }
+  .top .logo { min-height: 34px; }
+  .clockbar { margin-top: calc(var(--bar) * -1); pointer-events: none; background: none !important; }
+  .who-we-are { display: none; } /* the header stays on screen here, and has all of this */
+  .story { justify-content: center; gap: 28px; height: 100%; }
+  .story > * { pointer-events: auto; margin-left: 0; }
   .clock { font-size: 27px; }
   [data-scene="2"] > .top { background: #1C1737; }
   [data-scene="3"] > .top { background: #262050; }
@@ -592,8 +607,9 @@ html:not(.js) .panel { padding-bottom: 24px; }
 
   .scene { padding: 56px var(--gutter) 120px; }
   .s1, .s4 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 48px; min-height: calc(100vh - 72px); align-items: start; max-width: none; }
-  .s1 .say, .s4 .say { position: sticky; top: 150px; padding-top: 40px; margin-bottom: 60px; }
-  .s1 .go, .s4 .go { margin-top: 36px; }
+  .s1, .s4 { grid-template-areas: "say phone" "next phone" ". skip"; grid-template-rows: auto 1fr auto; row-gap: 0; }
+  .s1 .say, .s4 .say { grid-area: say; padding-top: 40px; margin-bottom: 40px; } .s1 .table, .s4 .table { grid-area: phone; }
+  .go:not(.ready) { grid-area: skip; justify-self: center; } .s1 .go.ready, .s4 .go.ready { grid-area: next; align-self: start; justify-self: start; }
   .go.ready { min-height: 60px; font-size: 18px; padding: 0 32px; }
   .s1 { padding-top: 28px; }
   .s1 .keys { display: block; position: absolute; width: 215px; left: calc(50% - 430px); bottom: -46px; }
